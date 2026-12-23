@@ -9,7 +9,7 @@
 
 ## 1. Tujuan
 
-Roadmap ini menjadi urutan pengembangan qrLeonAutomatic dari repository dokumentasi menjadi platform produksi animasi berbasis AI. Roadmap mengutamakan hasil yang dapat diuji pada setiap tahap, bukan membangun semua komponen sekaligus.
+Roadmap ini menjadi urutan pengembangan qrLeonAutomatic dari repository dokumentasi menjadi platform produksi animasi otomatis berbasis pemrograman dengan bantuan AI. Roadmap mengutamakan hasil yang dapat diuji pada setiap tahap, bukan membangun semua komponen sekaligus.
 
 Roadmap bersifat bertahap dan dapat disesuaikan berdasarkan hasil prototipe, kemampuan layanan AI, keterbatasan perangkat, keamanan, dan biaya. Tanggal target dan pilihan teknologi belum ditetapkan.
 
@@ -42,18 +42,20 @@ Kriteria selesai: pengguna baru dapat memahami tujuan proyek, status implementas
 
 ### Tahap B — Pemilihan Teknologi dan Prototipe Teknis
 
-**Tujuan:** memilih teknologi berdasarkan percobaan kecil, bukan asumsi.
+**Tujuan:** memilih fondasi teknologi melalui evaluasi dan uji kecil, dengan mempertimbangkan bahwa pengelolaan proyek dilakukan melalui HP dan komputasi dijalankan di cloud/runner bila memungkinkan.
 
 Pekerjaan:
-- Membandingkan pilihan bahasa, framework, model AI, layanan gambar/video/audio, dan alat rendering.
-- Menilai kemudahan penggunaan dari HP melalui GitHub dan layanan cloud.
-- Memeriksa biaya, kuota, lisensi, batas durasi, kualitas, serta ketersediaan API.
-- Membuat catatan keputusan teknis di dokumentasi proyek.
-- Menguji satu contoh sederhana dari input teks hingga satu keluaran visual atau klip.
+- Menetapkan arsitektur yang tidak memaksa keputusan 2D atau 3D sebelum ada bukti teknis.
+- Membandingkan bahasa orkestrasi, mesin animasi berbasis kode, format aset/scene, alat audio, dan renderer.
+- Menilai opsi AI bahasa untuk naskah/storyboard dan voice-over opsional; generator gambar/video AI bukan dependensi utama.
+- Menilai kemampuan menjalankan proses melalui GitHub Actions atau lingkungan cloud lain tanpa instalasi lokal di HP.
+- Memeriksa biaya, kuota, lisensi, batas waktu, kebutuhan komputasi, penyimpanan, dan keamanan.
+- Menyusun catatan keputusan teknis beserta asumsi, alternatif, risiko, dan hal yang masih ditunda.
+- Menyiapkan serta menjalankan prototipe kecil yang dapat dipicu dari repository dan menghasilkan keluaran visual yang dapat diperiksa.
 
-Hasil: keputusan teknologi awal yang disertai alasan dan bukti uji sederhana.
+Hasil: keputusan teknologi awal yang didukung bukti uji, rancangan prototipe, serta perkiraan kebutuhan dan keterbatasan operasional.
 
-Kriteria selesai: jalur teknologi pertama dapat dijalankan dan batasan serta biayanya diketahui.
+Kriteria selesai: prototipe minimum dapat dijalankan dari workflow cloud/repository tanpa mengandalkan komputer pribadi pengguna; keluaran dan log dapat diperiksa; jalur eksekusi, biaya atau batas gratis, risiko, dan keterbatasannya terdokumentasi. Keputusan cakupan 2D/3D boleh tetap ditunda jika belum diperlukan untuk membuktikan jalur minimum.
 
 ### Tahap C — Orchestrator Dasar
 
@@ -91,7 +93,7 @@ Kriteria selesai: hasil cerita memiliki struktur yang dapat diproses tahap berik
 
 Pekerjaan:
 - Menentukan panduan gaya visual dan referensi karakter.
-- Menghubungkan satu layanan atau metode pembuatan visual yang telah dipilih.
+- Menghubungkan mesin animasi berbasis kode dan sistem aset yang telah dipilih; layanan generator gambar/video AI tidak menjadi jalur wajib.
 - Menghasilkan aset dan adegan pertama.
 - Menguji konsistensi karakter, rasio aspek, kualitas, dan kesinambungan.
 - Menyimpan aset serta metadata dengan struktur yang dapat dilacak.
@@ -183,7 +185,7 @@ MVP pertama tidak perlu memiliki semua agen dan fitur. Target yang disarankan:
 
 1. Pengguna memberikan satu instruksi teks.
 2. Sistem menghasilkan brief dan storyboard sederhana.
-3. Sistem menghasilkan atau memperoleh visual/klip untuk beberapa scene.
+3. Sistem menghasilkan visual/adegan sederhana melalui mesin animasi berbasis kode dan/atau aset yang sah digunakan.
 4. Sistem menambahkan audio sederhana bila tersedia dan sesuai kebutuhan.
 5. Sistem menggabungkan materi menjadi satu video pendek.
 6. Sistem memeriksa file keluaran dan menampilkan hasil serta ringkasan proses.
