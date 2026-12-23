@@ -14,27 +14,34 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-
       - name: Run prototype tests
         run: python -m unittest discover -s prototype/programmatic_scene/tests -v
-
       - name: Generate scene and frames
         run: |
           python prototype/programmatic_scene/scene.py \
             --frames 60 \
             --output-dir prototype-output/programmatic-scene
-
       - name: Verify generated files
         run: |
           test -s prototype-output/programmatic-scene/scene.svg
           test -s prototype-output/programmatic-scene/manifest.json
           test "$(find prototype-output/programmatic-scene/frames -name 'frame_*.svg' | wc -l)" -eq 60
-
+          test "$(find prototype-output/programmatic-scene/frames -name 'frame_*.png' | wc -l)" -eq 60
+          file prototype-output/programmatic-scene/frames/frame_000.png | grep -q 'PNG image data'
+          python - <<'PY'
+          from pathlib import Path
+          import json
+          p = Path("prototype-output/programmatic-scene")
+          m = json.loads((p / "manifest.json").read_text())
+          assert m["frame_count"] == 60
+          assert m["frame_formats"] == ["SVG", "PNG"]
+          assert (p / "frames/frame_000.png").read_bytes().startswith(b"\\x89PNG\\r\\n\\x1a\\n")
+          print("Verified 60 SVG frames, 60 PNG frames, and manifest.")
+          PY
       - name: Upload scene artifact
         uses: actions/upload-artifact@v4
         with:
