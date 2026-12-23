@@ -6,8 +6,8 @@
 - **GitHub Repository:** [rleon0918/qrLeonAutomatic](https://github.com/rleon0918/qrLeonAutomatic)
 
 **Project:** qrLeonAutomatic  
-**Vision version:** 1.0  
-**Status:** Initial vision approved  
+**Vision version:** 1.1  
+**Status:** Initial vision and project goals approved  
 **Date:** 2026-12-23
 
 ## Vision Statement
@@ -33,12 +33,25 @@ AI berperan dalam memahami instruksi, merencanakan proses, dan mengoordinasikan 
 5. **Terintegrasi** — teknologi untuk gambar, video, audio, penyuntingan, dan rendering dapat dihubungkan sesuai kebutuhan.
 6. **Berorientasi pada hasil** — tujuan akhirnya adalah menghasilkan video animasi yang utuh.
 
+## Project Goals
+
+Project Goals menjabarkan kemampuan dan hasil yang ingin dicapai agar visi qrLeonAutomatic dapat diwujudkan. Delapan tujuan berikut merupakan sasaran jangka panjang dan akan dikembangkan secara bertahap, bukan persyaratan bahwa seluruh kemampuan harus tersedia sejak tahap awal.
+
+1. **AI Creative Intelligence** — AI mampu memahami ide, instruksi, dan kebutuhan pengguna untuk merencanakan produksi animasi.
+2. **Automated Story Development** — AI membantu mengembangkan cerita, karakter, dialog, narasi, dan storyboard.
+3. **Automated Animation Generation** — sistem mampu menghasilkan adegan dan gerakan animasi dengan memanfaatkan teknologi generative AI dan/atau pendekatan berbasis kode.
+4. **Automated Audio Production** — AI membantu menghasilkan atau mengatur suara karakter, narasi, efek suara, dan musik pendukung melalui layanan yang sesuai.
+5. **Automated Video Assembly** — sistem menyatukan adegan, audio, musik, transisi, dan elemen lainnya menjadi video utuh.
+6. **Intelligent Agent & Skill System** — agen dan skill AI yang modular bekerja sama untuk menjalankan berbagai tugas produksi.
+7. **Quality Control** — sistem memeriksa hasil produksi, termasuk kesesuaian cerita, kualitas visual, audio, dan video.
+8. **Continuous Development** — proyek dapat dipelihara, diperbaiki, diuji, dan ditingkatkan secara berkelanjutan melalui repository GitHub.
+
 ## Peran Dokumen Ini
 
-Dokumen ini merupakan pedoman visi tingkat tertinggi untuk qrLeonAutomatic. Perencanaan arsitektur, pemilihan teknologi, rancangan agen dan skill, workflow, serta pengembangan berikutnya harus diarahkan agar selaras dengan visi ini.
+Dokumen ini merupakan pedoman visi tingkat tertinggi untuk qrLeonAutomatic. Perencanaan arsitektur, pemilihan teknologi, rancangan agen dan skill, workflow, serta pengembangan berikutnya harus diarahkan agar selaras dengan visi dan tujuan proyek ini.
 
-Dokumen ini menjelaskan tujuan jangka panjang, bukan keputusan teknis final. Pilihan layanan AI, model, framework, metode produksi, biaya, dan detail implementasi akan ditentukan pada tahap perencanaan berikutnya.
+Dokumen ini menjelaskan arah dan sasaran jangka panjang, bukan keputusan teknis final. Pilihan layanan AI, model, framework, metode produksi, biaya, prioritas implementasi, dan detail teknis akan ditentukan pada tahap perencanaan berikutnya.
 
 ---
 
-*Dokumen visi awal ini dibuat berdasarkan persetujuan pemilik proyek pada 2026-12-23.*
+*Dokumen visi dan tujuan proyek ini dibuat berdasarkan persetujuan pemilik proyek pada 2026-12-23.*
