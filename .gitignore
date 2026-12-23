@@ -1,0 +1,42 @@
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+.secret/
+
+# Python caches and virtual environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Node and package manager
+node_modules/
+.npm/
+.pnpm-store/
+
+# Build, test, and coverage outputs
+build/
+dist/
+coverage/
+htmlcov/
+*.log
+
+# Generated media and temporary production files
+outputs/
+renders/
+tmp/
+temp/
+.cache/
+
+# Operating system and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
