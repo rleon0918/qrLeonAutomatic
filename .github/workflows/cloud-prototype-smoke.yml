@@ -1,0 +1,42 @@
+name: Cloud Prototype Smoke Test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cloud-smoke-test:
+    name: Verify cloud execution and artifact handoff
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Record execution environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p prototype-output
+          {
+            echo "qrLeonAutomatic cloud prototype smoke test"
+            echo "Purpose: verify a GitHub-triggered cloud job and artifact handoff."
+            echo "This is not an animation render."
+            echo "UTC time: $(date -u +'%Y-%m-%dT%H:%M:%SZ')"
+            echo "Runner OS: $RUNNER_OS"
+            echo "Runner architecture: $RUNNER_ARCH"
+            echo "Repository: $GITHUB_REPOSITORY"
+            echo "Commit: $GITHUB_SHA"
+          } > prototype-output/smoke-test.txt
+          test -s prototype-output/smoke-test.txt
+          cat prototype-output/smoke-test.txt
+
+      - name: Upload small test artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: qrleon-cloud-smoke-test
+          path: prototype-output/smoke-test.txt
+          if-no-files-found: error
+          retention-days: 3
