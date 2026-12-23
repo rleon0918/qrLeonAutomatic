@@ -39,7 +39,7 @@ jobs:
           m = json.loads((p / "manifest.json").read_text())
           assert m["frame_count"] == 60
           assert m["frame_formats"] == ["SVG", "PNG"]
-          assert (p / "frames/frame_000.png").read_bytes().startswith(b"\\x89PNG\\r\\n\\x1a\\n")
+          assert (p / "frames/frame_000.png").read_bytes().startswith(bytes([137, 80, 78, 71, 13, 10, 26, 10]))
           print("Verified 60 SVG frames, 60 PNG frames, and manifest.")
           PY
       - name: Upload scene artifact
