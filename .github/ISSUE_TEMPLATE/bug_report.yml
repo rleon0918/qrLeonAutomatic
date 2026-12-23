@@ -1,0 +1,36 @@
+name: Laporan Bug
+description: Laporkan masalah yang dapat direproduksi.
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: "Jangan sertakan API key, token, password, atau data pribadi."
+  - type: textarea
+    id: problem
+    attributes:
+      label: Deskripsi masalah
+      description: Apa yang terjadi?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Langkah reproduksi
+      description: Jelaskan langkah untuk memunculkan masalah.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Hasil yang diharapkan
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Lingkungan
+      description: Contoh, browser atau perangkat (jangan masukkan informasi pribadi).
+    validations:
+      required: false
