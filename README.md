@@ -2,15 +2,15 @@
 
 **AI-Powered Automated Animation Production Platform**
 
-qrLeonAutomatic adalah proyek untuk membangun platform produksi animasi berbasis AI. Tujuannya adalah mengubah ide dan instruksi teks menjadi video animasi melalui AI Orchestrator, agen khusus, skill yang dapat digunakan kembali, layanan kreatif, dan workflow otomatis.
+qrLeonAutomatic adalah proyek untuk membangun platform produksi animasi otomatis berbasis pemrograman. AI membantu perencanaan, cerita, naskah, storyboard, orkestrasi, dan voice-over opsional; visual animasi diproduksi melalui mesin animasi dan rendering yang dikendalikan program.
 
-> **Status proyek: Development Phase — Tahap A selesai; Tahap B belum dimulai.**
+> **Status proyek: Development Phase — Tahap A selesai; Tahap B sedang berjalan (evaluasi awal teknologi).**
 >
 > Saat ini repository berisi dokumen visi dan rancangan awal. Platform AI, integrasi layanan, dan pipeline produksi video belum diimplementasikan.
 
 ## Visi dan arah proyek
 
-Platform dirancang menggunakan pendekatan **Hybrid Animation** yang menggabungkan generative AI dan animasi berbasis kode. Arsitektur yang dituju adalah **AI-Orchestrated Multi-Agent**, dengan Orchestrator mengoordinasikan agen dan tools sesuai tugas.
+Platform menggunakan metode **AI-Assisted Programmatic Animation**: pemrograman dan mesin rendering menjadi fondasi produksi visual, sedangkan AI menjadi asisten perencanaan dan orkestrasi. Generator gambar/video AI bukan ketergantungan produksi utama. Arsitektur yang dituju adalah **AI-Orchestrated Multi-Agent**.
 
 Lihat [VISION.md](VISION.md) untuk visi, tujuan, metode produksi, dan arah arsitektur.
 
@@ -19,6 +19,7 @@ Lihat [VISION.md](VISION.md) untuk visi, tujuan, metode produksi, dan arah arsit
 | Dokumen | Isi |
 |---|---|
 | [VISION.md](VISION.md) | Visi, tujuan, metode produksi, dan arsitektur AI |
+| [TECH_STACK.md](TECH_STACK.md) | Evaluasi awal kandidat teknologi Tahap B |
 | [AGENTS_AND_SKILLS.md](AGENTS_AND_SKILLS.md) | Rancangan agen dan reusable skills |
 | [SCRIPT_SYSTEM.md](SCRIPT_SYSTEM.md) | Rancangan sistem script |
 | [GITHUB_ARCHITECTURE.md](GITHUB_ARCHITECTURE.md) | Peran dan tata kelola repository GitHub |
