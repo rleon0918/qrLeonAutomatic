@@ -4,7 +4,7 @@
 
 qrLeonAutomatic adalah proyek untuk membangun platform produksi animasi berbasis AI. Tujuannya adalah mengubah ide dan instruksi teks menjadi video animasi melalui AI Orchestrator, agen khusus, skill yang dapat digunakan kembali, layanan kreatif, dan workflow otomatis.
 
-> **Status proyek: Development Phase — Tahap A (Fondasi Repository).**
+> **Status proyek: Development Phase — Tahap A selesai; Tahap B belum dimulai.**
 >
 > Saat ini repository berisi dokumen visi dan rancangan awal. Platform AI, integrasi layanan, dan pipeline produksi video belum diimplementasikan.
 
