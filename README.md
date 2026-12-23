@@ -40,7 +40,7 @@ Tahap berikutnya dimulai setelah kriteria tahap berjalan diperiksa dan dinyataka
 ## Status implementasi
 
 - [x] Visi dan perencanaan awal didokumentasikan.
-- [ ] Fondasi repository diselesaikan.
+- [x] Fondasi repository diselesaikan.
 - [ ] Teknologi dan prototipe dipilih serta diuji.
 - [ ] Orchestrator dan pipeline animasi dibangun.
 - [ ] MVP menghasilkan video animasi melalui alur yang dapat diulang.
