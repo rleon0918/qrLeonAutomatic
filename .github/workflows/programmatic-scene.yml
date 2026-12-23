@@ -2,6 +2,12 @@ name: Programmatic Scene Prototype
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "prototype/programmatic_scene/**"
+      - ".github/workflows/programmatic-scene.yml"
+      - "PROTOTYPE_PLAN.md"
 
 permissions:
   contents: read
