@@ -119,7 +119,27 @@ Tidak termasuk kebutuhan wajib prototipe visual. Integrasi generator gambar/vide
 | Generator gambar/video AI | Bukan dependensi utama | Tidak diperlukan untuk prototipe inti |
 | Infrastruktur render | Belum dipilih | Uji runner/cloud dan ukur sumber daya |
 
-## 8. Hal yang Masih Perlu Diputuskan
+## 8. Strategi Pengembangan dengan HP sebagai Perangkat Utama
+
+Pengguna mengelola proyek hanya melalui HP. Karena itu, rancangan harus memisahkan **perangkat kendali** dari **lingkungan komputasi**.
+
+- **HP:** membaca dan mengubah file melalui GitHub, memberi instruksi, memantau Actions/log, meninjau hasil, dan mengunduh keluaran bila tersedia.
+- **GitHub:** menyimpan source code, dokumentasi, konfigurasi non-rahasia, workflow, dan riwayat perubahan.
+- **Cloud runner/layanan komputasi:** menjalankan script, pengujian, dan prototipe render sesuai kapasitas serta batas layanan.
+- **Penyimpanan hasil:** menyimpan file render dan aset besar di lokasi yang sesuai; jangan mengandalkan Git untuk video berukuran besar.
+
+Implikasi pemilihan:
+1. Prioritaskan tools yang dapat dijalankan melalui command line/API dan dipicu secara terkontrol dari cloud.
+2. Jangan mensyaratkan instalasi aplikasi desktop atau lingkungan pengembangan lokal pada HP.
+3. Workflow harus menghasilkan log yang mudah dibaca dan keluaran yang dapat diunduh/ditinjau.
+4. Jangan menganggap GitHub Actions selalu gratis atau cukup kuat untuk rendering; uji batas runtime, RAM, CPU, GPU, ukuran artefak, dan kuota aktual.
+5. Jika runner standar tidak cukup, dokumentasikan alternatif cloud/runner eksternal berikut kebutuhan akun, biaya, dan konfigurasi sebelum mengaktifkannya.
+
+## 9. Keputusan yang Sengaja Ditunda
+
+Cakupan 2D atau 3D **belum diputuskan**. Ini bukan hambatan untuk menyelesaikan evaluasi awal arsitektur. Prototipe pertama dapat membuktikan jalur otomasi melalui keluaran grafis sederhana yang tidak mengunci proyek pada format karakter atau gaya visual tertentu. Pemilihan mesin produksi penuh dilakukan setelah bukti kebutuhan dan kemampuan eksekusi cloud terkumpul.
+
+## 10. Hal yang Masih Perlu Diputuskan
 
 1. Apakah MVP pertama fokus pada 2D, 3D, atau membuat fondasi yang nantinya mendukung keduanya?
 2. Apakah hasil pertama berupa animasi karakter, motion graphics, atau adegan sederhana?
