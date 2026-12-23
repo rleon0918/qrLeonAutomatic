@@ -25,9 +25,9 @@ Tidak ada layanan berbayar yang boleh diaktifkan otomatis. Sebelum penggunaan be
 
 ## 3. GitHub Actions
 
-Dokumentasi resmi GitHub menyatakan penggunaan standard GitHub-hosted runner gratis dan tidak terbatas untuk repository publik. Referensi runner publik Ubuntu standar saat ini mencantumkan 4 CPU, 16 GB RAM, dan 14 GB SSD. Kapasitas ini cukup untuk menguji otomasi dan prototipe kecil, tetapi bukan jaminan bahwa rendering film/animasi kompleks akan selesai atau cocok dijalankan di sana.
+Repository ini menggunakan GitHub publik. Dokumentasi GitHub saat ini menyatakan standard GitHub-hosted runner gratis dan tanpa batas menit untuk repository publik. Runner `ubuntu-latest` standar publik tercantum memiliki 4 CPU, 16 GB RAM, dan 14 GB SSD. Ini berguna untuk validasi dan uji prototipe, tetapi bukan jaminan bahwa render animasi kompleks akan selesai atau cocok dijalankan di sana. Penyimpanan artifact tetap memiliki batas dan ketentuan tersendiri.
 
-Untuk repository privat, penggunaan runner standar mengacu pada kuota/compute allowance akun dan dapat menimbulkan biaya setelah batas terlampaui. Penyimpanan artifact juga memiliki batas dan ketentuan tersendiri.
+Jika visibilitas repository berubah menjadi privat, ketentuan kuota/biaya akan berbeda dan harus diperiksa kembali sebelum workflow digunakan.
 
 Referensi resmi:
 - [GitHub Actions billing and usage](https://docs.github.com/en/actions/concepts/billing-and-usage)
