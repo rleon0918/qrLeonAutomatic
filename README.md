@@ -22,6 +22,7 @@ Lihat [VISION.md](VISION.md) untuk visi, tujuan, metode produksi, dan arah arsit
 | [TECH_STACK.md](TECH_STACK.md) | Evaluasi awal kandidat teknologi Tahap B |
 | [COST_ANALYSIS.md](COST_ANALYSIS.md) | Infrastruktur cloud, batas runner, dan analisis biaya awal |
 | [PROTOTYPE_PLAN.md](PROTOTYPE_PLAN.md) | Rencana prototipe bertahap yang dapat dikelola dari HP |
+| [docs/decisions/TDR-001-phone-first-cloud-execution.md](docs/decisions/TDR-001-phone-first-cloud-execution.md) | Keputusan sementara: HP sebagai perangkat kendali, cloud sebagai lingkungan eksekusi |
 | [AGENTS_AND_SKILLS.md](AGENTS_AND_SKILLS.md) | Rancangan agen dan reusable skills |
 | [SCRIPT_SYSTEM.md](SCRIPT_SYSTEM.md) | Rancangan sistem script |
 | [GITHUB_ARCHITECTURE.md](GITHUB_ARCHITECTURE.md) | Peran dan tata kelola repository GitHub |
