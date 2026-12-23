@@ -1,0 +1,47 @@
+name: Repository Checks
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  required-files:
+    name: Check required project files
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Verify foundation files
+        shell: bash
+        run: |
+          set -euo pipefail
+          required_files=(
+            "README.md"
+            "VISION.md"
+            "ROADMAP.md"
+            "AGENTS_AND_SKILLS.md"
+            "SCRIPT_SYSTEM.md"
+            "GITHUB_ARCHITECTURE.md"
+            "AUTOMATION_WORKFLOW.md"
+            "CONTRIBUTING.md"
+            "SECURITY.md"
+            ".gitignore"
+            "docs/README.md"
+          )
+
+          for file in "${required_files[@]}"; do
+            if [[ ! -s "$file" ]]; then
+              echo "::error file=$file::Required file is missing or empty"
+              exit 1
+            fi
+            echo "OK: $file"
+          done
