@@ -6,8 +6,8 @@
 - **GitHub Repository:** [rleon0918/qrLeonAutomatic](https://github.com/rleon0918/qrLeonAutomatic)
 
 **Project:** qrLeonAutomatic  
-**Vision version:** 1.2  
-**Status:** Initial vision, project goals, and production method approved  
+**Vision version:** 1.3  
+**Status:** Initial vision, project goals, production method, and AI architecture approved  
 **Date:** 2026-12-23
 
 ## Vision Statement
@@ -63,6 +63,41 @@ AI bertugas memahami instruksi, merencanakan produksi, dan mengoordinasikan agen
 Metode ini dipilih karena memberikan fleksibilitas: platform dapat memanfaatkan kemampuan generative AI untuk menghasilkan visual sekaligus menggunakan kode untuk pengaturan dan proses produksi yang lebih terkontrol.
 
 **Catatan:** Hybrid Animation merupakan arah metode produksi yang disetujui untuk proyek ini. Pemilihan layanan AI, model, framework, tools, dan detail implementasinya akan ditentukan pada tahap perencanaan teknis. Pengembangan dilakukan bertahap sesuai kebutuhan, kemampuan layanan, dan ketersediaan biaya.
+
+## AI Architecture
+
+**Selected Direction: AI-Orchestrated Multi-Agent Architecture**
+
+qrLeonAutomatic akan menggunakan arsitektur AI yang berpusat pada **AI Orchestrator (Otak Utama)**. Orchestrator bertugas memahami instruksi pengguna, menyusun rencana produksi, membagi pekerjaan, mengoordinasikan agen dan tools, memantau proses, serta mengarahkan pemeriksaan hasil hingga video animasi selesai.
+
+### Komponen Utama
+
+1. **AI Orchestrator** — pusat koordinasi yang memahami permintaan pengguna, menyusun rencana, menentukan urutan pekerjaan, mengatur agen, dan memantau workflow.
+2. **Specialized AI Agents** — agen dengan tanggung jawab khusus yang bekerja sesuai kebutuhan produksi:
+   - **Story Agent** — membantu mengembangkan ide, cerita, karakter, dialog, dan storyboard.
+   - **Visual Agent** — membantu menyiapkan konsep visual, desain karakter, latar, dan aset gambar.
+   - **Animation Agent** — membantu menghasilkan atau mengatur adegan dan gerakan animasi.
+   - **Audio Agent** — membantu membuat atau mengelola narasi, suara karakter, efek suara, dan musik.
+   - **Video Agent** — membantu menyusun adegan, audio, transisi, dan rendering menjadi video utuh.
+   - **Quality Agent** — memeriksa hasil dan mengidentifikasi bagian yang perlu diperbaiki.
+3. **Tools & AI Services** — layanan eksternal dan perangkat produksi untuk pembuatan gambar, video, audio, pemrosesan kode, penyuntingan, dan rendering. Orchestrator dan agen menggunakan tools sesuai tugas serta kemampuan layanan yang tersedia.
+4. **Automated Workflow** — mengatur urutan tugas, ketergantungan antarpekerjaan, pertukaran hasil, status proses, dan penanganan kegagalan agar produksi berjalan terstruktur.
+5. **Quality Review & Revision** — hasil diperiksa berdasarkan instruksi dan kriteria kualitas. Jika diperlukan, pekerjaan dikembalikan ke tahap terkait untuk diperbaiki sebelum proses dilanjutkan atau diselesaikan.
+
+### Gambaran Alur Kerja
+
+Pengguna memberikan ide atau instruksi teks → AI Orchestrator memahami dan merencanakan produksi → agen khusus menjalankan tugas melalui tools dan layanan AI → workflow menggabungkan hasil → Quality Agent memeriksa hasil → sistem melakukan revisi bila diperlukan → video animasi final dihasilkan.
+
+### Prinsip Arsitektur
+
+- **Terkoordinasi:** Orchestrator menjadi pusat pengatur, sementara agen khusus menangani tugas masing-masing.
+- **Modular:** agen, skill, tools, dan integrasi dapat ditambah, diganti, atau dikembangkan tanpa harus merancang ulang seluruh platform.
+- **Otomatis dan terukur:** workflow mengelola urutan, status, hasil, dan kegagalan proses.
+- **Fleksibel:** sistem dapat menggunakan berbagai model AI dan layanan eksternal sesuai kebutuhan.
+- **Dapat diperiksa:** hasil produksi melewati proses pemeriksaan dan dapat dikembalikan untuk revisi.
+- **Bertahap:** kemampuan arsitektur dibangun sesuai prioritas dan kapasitas proyek.
+
+**Catatan:** Arsitektur ini merupakan rancangan konseptual yang disetujui, bukan daftar teknologi final. Model AI seperti Claude dapat berperan sebagai kecerdasan yang memahami instruksi dan mengoordinasikan pekerjaan, tetapi pembuatan gambar, video, dan audio tetap memerlukan model atau layanan yang mendukung tugas tersebut. Agen-agen di atas adalah pembagian tanggung jawab awal; jumlah, nama, dan implementasinya dapat disesuaikan pada tahap teknis. Pemilihan model, framework, layanan, mekanisme integrasi, penyimpanan status, dan detail implementasi akan ditentukan kemudian.
 
 ## Peran Dokumen Ini
 
