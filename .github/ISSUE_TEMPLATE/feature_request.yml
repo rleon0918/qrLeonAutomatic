@@ -1,0 +1,27 @@
+name: Usulan Fitur
+description: Usulkan kemampuan atau peningkatan untuk proyek.
+title: "[Feature]: "
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Kebutuhan atau masalah
+      description: Kebutuhan apa yang ingin diselesaikan?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Usulan solusi
+      description: Jelaskan fitur atau perubahan yang diusulkan.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Kriteria keberhasilan
+      description: Bagaimana kita mengetahui fitur ini berhasil?
+    validations:
+      required: false
