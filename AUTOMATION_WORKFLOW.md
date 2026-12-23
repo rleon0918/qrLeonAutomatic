@@ -8,7 +8,7 @@
 **Date:** 2026-12-23
 
 ## 1. Tujuan
-Dokumen ini menjelaskan alur otomatis yang direncanakan untuk mengubah ide atau instruksi teks menjadi video animasi. Workflow menghubungkan AI Orchestrator, agen khusus, skill, script, tools, layanan AI, penyimpanan aset, dan pemeriksaan kualitas.
+Dokumen ini menjelaskan alur otomatis yang direncanakan untuk mengubah ide atau instruksi teks menjadi video animasi melalui mesin animasi berbasis pemrograman. Workflow menghubungkan AI Orchestrator, agen khusus, skill, script, mesin grafis/renderer, pemrosesan audio opsional, penyimpanan aset, dan pemeriksaan kualitas. Pengguna mengelola proses dari HP; tugas komputasi berjalan pada runner atau layanan cloud yang sesuai.
 Dokumen ini merupakan rancangan konseptual. Belum ada layanan AI, API berbayar, atau pipeline produksi yang diaktifkan hanya dengan pembuatan dokumen ini.
 
 ## 2. Prinsip Workflow
@@ -25,10 +25,10 @@ Dokumen ini merupakan rancangan konseptual. Belum ada layanan AI, API berbayar, 
 2. Orchestrator menerima, memeriksa, dan memperjelas kebutuhan bila ada informasi penting yang kurang.
 3. Orchestrator membuat rencana produksi dan estimasi kebutuhan.
 4. Story Agent menghasilkan cerita, karakter, dialog, dan storyboard.
-5. Visual Agent menyiapkan arahan gaya, desain karakter, latar, dan aset visual.
-6. Animation Agent menghasilkan atau mengatur adegan dan gerakan.
-7. Audio Agent menyiapkan narasi, suara karakter, efek suara, dan musik sesuai kebutuhan.
-8. Video Agent menyusun adegan, audio, subtitle, dan transisi lalu menjalankan rendering.
+5. Production Planning Agent menyiapkan spesifikasi karakter, objek, lingkungan, dan adegan dalam data terstruktur.
+6. Animation Agent menjalankan mesin animasi berbasis kode untuk membuat aset/scene, gerakan, kamera, pencahayaan, dan efek.
+7. Audio Agent menyiapkan voice-over/dialog AI secara opsional serta memproses audio lain sesuai kebutuhan.
+8. Rendering & Assembly Agent menyusun scene, audio, subtitle, dan transisi lalu menjalankan renderer pada runner/cloud yang sesuai.
 9. Quality Agent memeriksa hasil terhadap instruksi dan standar keluaran.
 10. Jika pemeriksaan lolos, sistem menyiapkan video final dan ringkasan hasil untuk pengguna.
 11. Jika pemeriksaan gagal, Orchestrator mengarahkan revisi ke tahap yang relevan dan mengulang pemeriksaan.
@@ -39,10 +39,10 @@ Dokumen ini merupakan rancangan konseptual. Belum ada layanan AI, API berbayar, 
 | Permintaan dan validasi | Orchestrator | Brief produksi tervalidasi |
 | Perencanaan | Orchestrator | Rencana, urutan tugas, kebutuhan layanan |
 | Cerita dan storyboard | Story Agent | Naskah, karakter, dialog, storyboard |
-| Konsep visual | Visual Agent | Panduan gaya dan aset visual |
-| Adegan dan gerakan | Animation Agent | Klip atau aset animasi per adegan |
-| Audio | Audio Agent | Narasi, suara, efek, musik |
-| Penyusunan dan render | Video Agent | Video kandidat |
+| Perencanaan produksi | Production Planning Agent | Spesifikasi aset dan adegan terstruktur |
+| Animasi programatik | Animation Agent | Scene, aset, dan data gerakan |
+| Audio opsional | Audio Agent | Voice-over/dialog dan audio pendukung |
+| Penyusunan dan render | Rendering & Assembly Agent | Video kandidat |
 | Pemeriksaan | Quality Agent | Laporan lulus/gagal dan daftar revisi |
 | Penyerahan | Orchestrator | Video final dan ringkasan produksi |
 
@@ -89,7 +89,7 @@ Scene generation / animation
           +-- loop    v
                  Final delivery
 ```
-Produksi audio dapat berjalan paralel dengan pembuatan adegan setelah naskah dan kebutuhan suara tersedia. Tahap yang membutuhkan hasil tahap sebelumnya harus menunggu dependensinya.
+Produksi audio dapat berjalan paralel dengan pembuatan adegan setelah naskah dan kebutuhan suara tersedia. Visual utama dihasilkan melalui mesin animasi berbasis kode, bukan layanan generator gambar/video AI. Tahap yang membutuhkan hasil tahap sebelumnya harus menunggu dependensinya.
 
 ## 7. Status Pekerjaan
 Status umum yang disarankan:
@@ -144,14 +144,14 @@ Produksi video berat dan pemanggilan layanan generatif tidak otomatis cocok dija
 
 ## 13. Implementasi Bertahap
 1. **Workflow manual-terbantu:** satu brief, satu rencana, dan keluaran cerita/storyboard yang diperiksa pengguna.
-2. **Prototipe satu jalur:** hubungkan satu layanan visual atau animasi dan simpan hasilnya.
+2. **Prototipe satu jalur:** jalankan mesin animasi berbasis kode pada runner/cloud dan simpan hasilnya sebagai artifact atau pada penyimpanan yang sesuai.
 3. **Penyusunan video:** tambahkan audio, assembly, dan rendering sederhana.
 4. **Status dan pemulihan:** tambahkan pencatatan status, checkpoint, retry terbatas, dan pembatalan.
 5. **Quality loop:** tambahkan pemeriksaan otomatis dan alur revisi.
 6. **Multi-agent penuh:** perluas agen, eksekusi paralel, pengelolaan biaya, dan pemantauan setelah prototipe stabil.
 
 ## 14. Hal yang Belum Diputuskan
-- Model AI dan penyedia layanan untuk setiap jenis media.
+- Model AI bahasa untuk naskah/storyboard dan penyedia voice-over opsional.
 - Format data brief, storyboard, scene, dan metadata.
 - Framework orchestrator dan mekanisme antrean tugas.
 - Database atau penyimpanan status dan aset.
