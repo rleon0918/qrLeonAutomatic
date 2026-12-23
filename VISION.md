@@ -1,5 +1,10 @@
 # Project Vision
 
+## Project Identity
+
+- **Project Name:** qrLeonAutomatic
+- **GitHub Repository:** [rleon0918/qrLeonAutomatic](https://github.com/rleon0918/qrLeonAutomatic)
+
 **Project:** qrLeonAutomatic  
 **Vision version:** 1.0  
 **Status:** Initial vision approved  
