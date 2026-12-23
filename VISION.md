@@ -6,8 +6,8 @@
 - **GitHub Repository:** [rleon0918/qrLeonAutomatic](https://github.com/rleon0918/qrLeonAutomatic)
 
 **Project:** qrLeonAutomatic  
-**Vision version:** 1.1  
-**Status:** Initial vision and project goals approved  
+**Vision version:** 1.2  
+**Status:** Initial vision, project goals, and production method approved  
 **Date:** 2026-12-23
 
 ## Vision Statement
@@ -46,12 +46,30 @@ Project Goals menjabarkan kemampuan dan hasil yang ingin dicapai agar visi qrLeo
 7. **Quality Control** — sistem memeriksa hasil produksi, termasuk kesesuaian cerita, kualitas visual, audio, dan video.
 8. **Continuous Development** — proyek dapat dipelihara, diperbaiki, diuji, dan ditingkatkan secara berkelanjutan melalui repository GitHub.
 
+## Production Method
+
+**Selected Method: Hybrid Animation**
+
+qrLeonAutomatic akan menggunakan metode **Hybrid Animation**, yaitu pendekatan produksi yang menggabungkan **Code-Based Animation** dan **Generative AI Video**.
+
+Kedua pendekatan tersebut saling melengkapi:
+
+1. **Generative AI Video** — layanan AI generatif digunakan untuk membuat gambar, adegan, atau klip video berdasarkan ide, teks, dan referensi yang diberikan.
+2. **Code-Based Animation** — kode dan skrip digunakan untuk membuat atau mengatur animasi, gerakan, efek visual, teks, serta proses teknis yang membutuhkan kontrol lebih terstruktur.
+3. **Automated Production Workflow** — sistem mengatur hasil dari berbagai teknologi, termasuk audio, penyusunan adegan, transisi, dan rendering, menjadi video animasi yang utuh.
+
+AI bertugas memahami instruksi, merencanakan produksi, dan mengoordinasikan agen serta tools yang tersedia. Layanan AI generatif dan perangkat berbasis kode menjalankan pekerjaan sesuai kemampuannya.
+
+Metode ini dipilih karena memberikan fleksibilitas: platform dapat memanfaatkan kemampuan generative AI untuk menghasilkan visual sekaligus menggunakan kode untuk pengaturan dan proses produksi yang lebih terkontrol.
+
+**Catatan:** Hybrid Animation merupakan arah metode produksi yang disetujui untuk proyek ini. Pemilihan layanan AI, model, framework, tools, dan detail implementasinya akan ditentukan pada tahap perencanaan teknis. Pengembangan dilakukan bertahap sesuai kebutuhan, kemampuan layanan, dan ketersediaan biaya.
+
 ## Peran Dokumen Ini
 
 Dokumen ini merupakan pedoman visi tingkat tertinggi untuk qrLeonAutomatic. Perencanaan arsitektur, pemilihan teknologi, rancangan agen dan skill, workflow, serta pengembangan berikutnya harus diarahkan agar selaras dengan visi dan tujuan proyek ini.
 
-Dokumen ini menjelaskan arah dan sasaran jangka panjang, bukan keputusan teknis final. Pilihan layanan AI, model, framework, metode produksi, biaya, prioritas implementasi, dan detail teknis akan ditentukan pada tahap perencanaan berikutnya.
+Dokumen ini menjelaskan arah dan sasaran jangka panjang, bukan keputusan teknis final. Pilihan layanan AI, model, framework, biaya, prioritas implementasi, dan detail teknis akan ditentukan pada tahap perencanaan berikutnya.
 
 ---
 
-*Dokumen visi dan tujuan proyek ini dibuat berdasarkan persetujuan pemilik proyek pada 2026-12-23.*
+*Dokumen visi, tujuan proyek, dan metode produksi ini dibuat berdasarkan persetujuan pemilik proyek pada 2026-12-23.*
