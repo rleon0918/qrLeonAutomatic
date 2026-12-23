@@ -1,0 +1,44 @@
+name: Programmatic Scene Prototype
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  generate-scene:
+    name: Generate and verify programmatic scene
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run prototype tests
+        run: python -m unittest discover -s prototype/programmatic_scene/tests -v
+
+      - name: Generate scene and frames
+        run: |
+          python prototype/programmatic_scene/scene.py \
+            --frames 60 \
+            --output-dir prototype-output/programmatic-scene
+
+      - name: Verify generated files
+        run: |
+          test -s prototype-output/programmatic-scene/scene.svg
+          test -s prototype-output/programmatic-scene/manifest.json
+          test "$(find prototype-output/programmatic-scene/frames -name 'frame_*.svg' | wc -l)" -eq 60
+
+      - name: Upload scene artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: qrleon-programmatic-scene
+          path: prototype-output/programmatic-scene/
+          if-no-files-found: error
+          retention-days: 7
