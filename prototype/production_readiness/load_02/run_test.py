@@ -10,7 +10,7 @@ w,h=(1280,720) if a.orientation=="landscape" else (720,1280)
 s.render.resolution_x,s.render.resolution_y,s.render.resolution_percentage=w,h,100
 s.render.fps=24; s.render.image_settings.file_format="PNG"; s.render.image_settings.color_mode="RGBA"
 s.render.image_settings.color_depth="8"; s.render.image_settings.compression=15
-s.camera.data.type="ORTHO"; s.camera.data.ortho_scale=18 if a.orientation=="landscape" else 25
+s.camera.data.type="ORTHO"; s.camera.data.ortho_scale=18 if a.orientation=="landscape" else 30
 os.makedirs(a.output,exist_ok=True)
 base=os.path.dirname(os.path.abspath(a.output))
 metrics_path=os.path.join(base,"chunk_metrics.json"); journal_path=os.path.join(base,"completed_frames.jsonl")
