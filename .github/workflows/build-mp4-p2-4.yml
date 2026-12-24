@@ -2,13 +2,16 @@ name: Build MP4 Video P2.4
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/build-mp4-p2-4.yml"
 
 permissions:
   actions: read
   contents: read
 
 concurrency:
-  group: build-mp4-p2-4-\${{ github.ref }}
+  group: build-mp4-p2-4-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -25,9 +28,9 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: qrleon-blender-rendered-frames-p2-3
-          repository: \${{ github.repository }}
+          repository: ${{ github.repository }}
           run-id: 51483698139
-          github-token: \${{ github.token }}
+          github-token: ${{ github.token }}
           path: build/p2-4/source
 
       - name: Verify the 48 source PNG frames
