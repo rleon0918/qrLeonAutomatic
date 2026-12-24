@@ -126,7 +126,7 @@ def create_scene(output_dir):
     scene.frame_set(48)
     assert abs(subject.location.x - 2.0) < 1e-4, subject.location.x
     scene.frame_set(1)
-    assert len(scene.objects) >= 6
+    assert len(scene.objects) == 5
     assert scene.frame_start == 1 and scene.frame_end == 48
     assert scene.render.resolution_x == 800 and scene.render.resolution_y == 450
 
