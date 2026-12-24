@@ -109,16 +109,18 @@ def animate(arm):
         bone.rotation_euler = rotation
         bone.keyframe_insert(data_path="rotation_euler", frame=frame, group=bone_name)
 
-    # Walk cycle: alternating leg and opposite arm swings.
-    for frame, angle in ((1, -0.35), (13, 0.35), (25, -0.35), (37, 0.35), (49, -0.35)):
+    # Smooth 48-frame walk cycle. The final frame returns to the first pose.
+    for frame, angle in ((1, -0.35), (13, 0.35), (25, -0.35), (37, 0.35), (48, -0.35)):
         key("thigh.L", frame, (angle, 0, 0))
         key("thigh.R", frame, (-angle, 0, 0))
         key("upper_arm.L", frame, (-angle * 0.7, 0, 0))
         key("upper_arm.R", frame, (angle * 0.7, 0, 0))
-    # Friendly wave with the right forearm while the walk cycle continues.
-    for frame, angle in ((1, 0.0), (9, -0.25), (17, 0.55), (25, -0.25), (33, 0.55), (41, -0.25), (49, 0.0)):
-        key("upper_arm.R", frame, (0.0, 0.0, -0.9))
-        key("forearm.R", frame, (angle, 0.0, 0.0))
+    # The right forearm waves independently; it no longer overwrites the
+    # shoulder swing used by the walk cycle.
+    for frame, angle in ((1, -0.25), (7, 0.35), (13, -0.25), (19, 0.35),
+                         (25, -0.25), (31, 0.35), (37, -0.25), (43, 0.35),
+                         (48, -0.25)):
+        key("forearm.R", frame, (0.0, 0.0, angle))
 
     # Blender's default keyframe interpolation is Bezier. Avoid direct
     # Action.fcurves access because Blender 5 uses layered/slotted Actions.
