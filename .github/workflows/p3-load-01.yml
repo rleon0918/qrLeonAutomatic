@@ -40,7 +40,7 @@ jobs:
           set -euo pipefail
           START=$(date +%s)
           sudo apt-get update 2>&1 | tee output/logs/install.log
-          sudo apt-get install -y blender python3-psutil 2>&1 | tee -a output/logs/install.log
+          sudo apt-get install -y --no-install-recommends blender python3-psutil libegl1 libgl1 libx11-6 libxrender1 libxi6 libxfixes3 libxkbcommon0 libsm6 libgbm1 2>&1 | tee -a output/logs/install.log
           END=$(date +%s)
           echo "INSTALL_SECONDS=$((END-START))" >> "$GITHUB_ENV"
           blender --version | tee output/blender_version.txt
