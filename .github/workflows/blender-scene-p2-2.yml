@@ -1,0 +1,77 @@
+name: Blender Scene P2.2
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "prototype/blender_scene/**"
+      - ".github/workflows/blender-scene-p2-2.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: blender-scene-p2-2-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  create-scene:
+    name: Create and reopen programmatic scene
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Blender
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends blender
+          blender --version | head -n 8
+
+      - name: Generate scene with Blender Python API
+        shell: bash
+        run: |
+          set -euo pipefail
+          blender --background --factory-startup \
+            --python prototype/blender_scene/create_scene.py -- \
+            --output-dir "$GITHUB_WORKSPACE/build/p2-2"
+          test -s build/p2-2/p2_2_programmatic_scene.blend
+          test -s build/p2-2/scene_metadata.json
+          cat build/p2-2/scene_metadata.json
+
+      - name: Reopen saved scene and verify structure
+        shell: bash
+        run: |
+          set -euo pipefail
+          blender --background build/p2-2/p2_2_programmatic_scene.blend \
+            --python-expr '
+          import bpy
+          scene = bpy.context.scene
+          subject = bpy.data.objects.get("Animated_Sphere")
+          assert scene is not None
+          assert bpy.data.objects.get("Ground") is not None
+          assert bpy.data.objects.get("Scene_Camera") is not None
+          assert scene.camera is not None
+          assert subject is not None and subject.animation_data is not None
+          assert subject.animation_data.action is not None
+          assert bpy.data.objects.get("Key_Light") is not None
+          assert bpy.data.objects.get("Fill_Light") is not None
+          assert scene.frame_start == 1 and scene.frame_end == 48
+          print("P2_2_REOPEN_VALIDATION=PASS")
+          print("P2_2_OBJECT_COUNT=" + str(len(scene.objects)))
+          print("P2_2_RENDER_PERFORMED=False")
+          '
+
+      - name: Upload P2.2 scene artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: qrleon-blender-scene-p2-2
+          path: |
+            build/p2-2/p2_2_programmatic_scene.blend
+            build/p2-2/scene_metadata.json
+          if-no-files-found: error
+          retention-days: 7
