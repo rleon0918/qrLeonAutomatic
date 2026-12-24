@@ -6,9 +6,15 @@ permissions:
 jobs:
   prepare:
     runs-on: ubuntu-latest
+    outputs:
+      started_at: ${{ steps.mark-start.outputs.started_at }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - name: Record prepare start time
+        id: mark-start
+        shell: bash
+        run: echo "started_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
       - run: mkdir -p output/scene output/logs
       - name: Install Blender and record runner
         shell: bash
@@ -101,13 +107,12 @@ jobs:
           pattern: qrleon-load-02-*
           path: output
           merge-multiple: false
-          if-no-artifact-found: ignore
       - name: Validate all results; fail overall on any failed job or missing frame
         if: always()
         env:
           PREPARE_RESULT: ${{ needs.prepare.result }}
           RENDER_RESULT: ${{ needs.render.result }}
-          RUN_STARTED_AT: ${{ github.run_started_at }}
+          RUN_STARTED_AT: ${{ needs.prepare.outputs.started_at }}
         run: |
           python3 prototype/production_readiness/load_02/validate_results.py output --prepare-result "$PREPARE_RESULT" --render-result "$RENDER_RESULT" --workflow-started-at "$RUN_STARTED_AT"
       - name: Upload final report and collected evidence
