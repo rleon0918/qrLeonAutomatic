@@ -15,7 +15,7 @@ jobs:
       - name: Checkout character project branch
         uses: actions/checkout@v4
         with:
-          ref: prepare/explorer-character
+          ref: improve/character-animation-01
 
       - name: Prepare output folders
         run: mkdir -p output/character
@@ -47,7 +47,7 @@ jobs:
             --python prototype/character/validate_character.py -- \
             output/character 2>&1 | tee output/character/validation.log
           test -s output/character/character_test_report.json
-          test "$(find output/character -maxdepth 1 -name 'robot_frame_*.png' | wc -l)" -eq 5
+          test "$(find output/character -maxdepth 1 -name 'robot_frame_*.png' | wc -l)" -eq 9
           python3 - <<'PY'
           import json
           from pathlib import Path
@@ -58,7 +58,9 @@ jobs:
           assert metadata["bone_count"] >= 11
           assert report["status"] == "PASS"
           assert report["walk_cycle_change_detected"] is True
-          assert len(report["rendered_frames"]) == 5
+          assert report["right_forearm_wave_change_detected"] is True
+          assert len(report["rendered_frames"]) == 9
+          assert metadata["render_performed"] is True
           print("CHARACTER_ARTIFACTS_VALIDATION=PASS")
           PY
 
