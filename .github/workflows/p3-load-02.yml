@@ -1,0 +1,126 @@
+name: P3 LOAD-02 — Medium workload
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      started_at: ${{ steps.mark-start.outputs.started_at }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Record prepare start time
+        id: mark-start
+        shell: bash
+        run: echo "started_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+      - run: mkdir -p output/scene output/logs
+      - name: Install Blender and record runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          { echo "UTC: $(date -u +%Y-%m-%dT%H:%M:%SZ)"; echo "CPUs: $(nproc)"; echo "RAM: $(awk '/MemTotal/ {print $2 * 1024}' /proc/meminfo)"; echo "Disk: $(df -h . | tail -1)"; } | tee output/runner_specs_prepare.txt
+          sudo apt-get update 2>&1 | tee output/logs/install_prepare.log
+          sudo apt-get install -y --no-install-recommends blender python3-psutil libegl1 libgl1 libx11-6 libxrender1 libxi6 libxfixes3 libxkbcommon0 libsm6 libgbm1 2>&1 | tee -a output/logs/install_prepare.log
+          dpkg-query -W -f='${Version}' blender > output/blender_package_version.txt
+          blender --version | tee output/blender_version.txt
+      - name: Create scene
+        shell: bash
+        run: |
+          set -euo pipefail
+          blender --background --python prototype/production_readiness/load_02/create_scene.py -- --output output/scene 2>&1 | tee output/logs/scene.log
+      - name: Upload prepared scene and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qrleon-load-02-prepared
+          path: output/
+          if-no-files-found: warn
+          retention-days: 7
+
+  render:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        include:
+          - {orientation: landscape, chunk: '01', start: 1, end: 60}
+          - {orientation: landscape, chunk: '02', start: 61, end: 120}
+          - {orientation: landscape, chunk: '03', start: 121, end: 180}
+          - {orientation: landscape, chunk: '04', start: 181, end: 240}
+          - {orientation: portrait, chunk: '01', start: 1, end: 60}
+          - {orientation: portrait, chunk: '02', start: 61, end: 120}
+          - {orientation: portrait, chunk: '03', start: 121, end: 180}
+          - {orientation: portrait, chunk: '04', start: 181, end: 240}
+    name: Render ${{ matrix.orientation }} chunk ${{ matrix.chunk }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir -p "output/${{ matrix.orientation }}/chunk_${{ matrix.chunk }}/frames" output/logs prepared
+      - uses: actions/download-artifact@v4
+        with:
+          name: qrleon-load-02-prepared
+          path: prepared
+      - name: Install same Blender version and record runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          { echo "CPUs: $(nproc)"; echo "RAM: $(awk '/MemTotal/ {print $2 * 1024}' /proc/meminfo)"; echo "Disk: $(df -h . | tail -1)"; } | tee "output/logs/runner_${{ matrix.orientation }}_${{ matrix.chunk }}.txt"
+          V=$(cat prepared/blender_package_version.txt)
+          sudo apt-get update 2>&1 | tee "output/logs/install_${{ matrix.orientation }}_${{ matrix.chunk }}.log"
+          sudo apt-get install -y --no-install-recommends "blender=$V" python3-psutil libegl1 libgl1 libx11-6 libxrender1 libxi6 libxfixes3 libxkbcommon0 libsm6 libgbm1 2>&1 | tee -a "output/logs/install_${{ matrix.orientation }}_${{ matrix.chunk }}.log"
+          blender --version | tee "output/logs/blender_${{ matrix.orientation }}_${{ matrix.chunk }}.txt"
+      - name: Render chunk (stop at 140m to reserve upload time)
+        shell: bash
+        run: |
+          set -uo pipefail
+          O="${{ matrix.orientation }}"; C="${{ matrix.chunk }}"; D="output/$O/chunk_$C"
+          timeout --signal=INT --kill-after=45s 140m python3 -u prototype/production_readiness/load_02/monitor_process.py --output "$D/resource_metrics.json" -- blender --background prepared/scene/load_02_scene.blend --python prototype/production_readiness/load_02/run_test.py -- --orientation "$O" --start-frame "${{ matrix.start }}" --end-frame "${{ matrix.end }}" --output "$D/frames" 2>&1 | tee "output/logs/render_$O-$C.log"
+          S=${PIPESTATUS[0]}
+          echo "$S" > "$D/render_exit_code.txt"
+          exit "$S"
+      - name: Upload unique chunk artifact, including partial frames/logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qrleon-load-02-${{ matrix.orientation }}-chunk-${{ matrix.chunk }}
+          path: output/
+          if-no-files-found: warn
+          retention-days: 7
+          compression-level: 6
+
+  validate:
+    needs: [prepare, render]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir -p output
+      - name: Download all available LOAD-02 artifacts
+        if: always()
+        uses: actions/download-artifact@v4
+        with:
+          pattern: qrleon-load-02-*
+          path: output
+          merge-multiple: false
+      - name: Validate all results; fail overall on any failed job or missing frame
+        if: always()
+        env:
+          PREPARE_RESULT: ${{ needs.prepare.result }}
+          RENDER_RESULT: ${{ needs.render.result }}
+          RUN_STARTED_AT: ${{ needs.prepare.outputs.started_at }}
+        run: |
+          python3 prototype/production_readiness/load_02/validate_results.py output --prepare-result "$PREPARE_RESULT" --render-result "$RENDER_RESULT" --workflow-started-at "$RUN_STARTED_AT"
+      - name: Upload final report and collected evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qrleon-load-02-validation
+          path: output/
+          if-no-files-found: warn
+          retention-days: 7
+          compression-level: 6
