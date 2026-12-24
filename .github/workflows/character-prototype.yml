@@ -25,7 +25,7 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends blender libegl1 libgl1
+          sudo apt-get install -y --no-install-recommends blender libegl1 libgl1 python3-pil
           ldconfig -p | grep -F 'libEGL.so.1'
           blender --version | tee output/character/blender_version.txt
 
@@ -63,6 +63,40 @@ jobs:
           assert metadata["render_performed"] is True
           print("CHARACTER_ARTIFACTS_VALIDATION=PASS")
           PY
+
+      - name: Create animated GIF preview
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+
+          root = Path("output/character")
+          paths = sorted(
+              root.glob("robot_frame_*.png"),
+              key=lambda p: int(p.stem.rsplit("_", 1)[1])
+          )
+          if len(paths) != 9:
+              raise SystemExit(f"Expected 9 PNG frames, found {len(paths)}")
+
+          frames = [Image.open(path).convert("RGB").quantize(colors=128) for path in paths]
+          sequence = frames + frames[-2:0:-1]
+          output = root / "robot_animation_preview.gif"
+          sequence[0].save(
+              output,
+              save_all=True,
+              append_images=sequence[1:],
+              duration=180,
+              loop=0,
+              optimize=True,
+              disposal=2,
+          )
+          if not output.is_file() or output.stat().st_size == 0:
+              raise SystemExit("GIF preview was not created")
+          print(f"GIF_PREVIEW_CREATED={output} ({output.stat().st_size} bytes)")
+          PY
+          test -s output/character/robot_animation_preview.gif
 
       - name: Upload character test evidence
         if: always()
