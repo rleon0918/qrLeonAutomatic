@@ -261,7 +261,7 @@ jobs:
           from pathlib import Path
 
           root = Path("output")
-          with (root / "scene_metadata.json").open(encoding="utf-8") as handle:
+          with (root / "scene" / "scene_metadata.json").open(encoding="utf-8") as handle:
               scene = json.load(handle)
           with (root / "validation_report.json").open(encoding="utf-8") as handle:
               validation = json.load(handle)
