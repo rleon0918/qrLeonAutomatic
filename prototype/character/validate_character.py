@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the robot rig and render a few diagnostic frames in Blender."""
+"""Validate the robot rig and render every frame for a smooth preview."""
 
 import json
 import sys
@@ -70,7 +70,7 @@ def main():
     rendered = []
     scene.render.image_settings.file_format = "PNG"
     scene.render.resolution_percentage = 100
-    for frame in (1, 7, 13, 19, 25, 31, 37, 43, 48):
+    for frame in range(scene.frame_start, scene.frame_end + 1):
         scene.frame_set(frame)
         target = output_dir / ("robot_frame_%02d.png" % frame)
         scene.render.filepath = str(target)
