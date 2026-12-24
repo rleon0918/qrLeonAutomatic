@@ -7,20 +7,21 @@ permissions:
   contents: read
 
 jobs:
-  load-01:
-    name: Render and measure LOAD-01
+  prepare:
+    name: Prepare shared LOAD-01 scene
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 15
     steps:
-      - name: Start total timer
+      - name: Start timer and create output folders
+        shell: bash
         run: |
           echo "START_EPOCH=$(date +%s)" >> "$GITHUB_ENV"
+          mkdir -p output/scene output/logs
       - name: Checkout
         uses: actions/checkout@v4
       - name: Record runner specifications
         shell: bash
         run: |
-          mkdir -p output/logs
           {
             echo "UTC: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
             echo "OS: $(. /etc/os-release && echo "$PRETTY_NAME")"
@@ -32,85 +33,266 @@ jobs:
             echo "RAM available bytes: $(awk '/MemAvailable/ {print $2 * 1024}' /proc/meminfo)"
             echo "Disk: $(df -h "$GITHUB_WORKSPACE" | tail -1)"
             echo "Python: $(python3 --version)"
-          } | tee output/runner_specs.txt
-      - name: Install Blender and psutil
-        id: install
+          } | tee output/runner_specs_prepare.txt
+      - name: Install Blender and graphics libraries
         shell: bash
         run: |
           set -euo pipefail
           START=$(date +%s)
-          sudo apt-get update 2>&1 | tee output/logs/install.log
-          sudo apt-get install -y --no-install-recommends blender python3-psutil libegl1 libgl1 libx11-6 libxrender1 libxi6 libxfixes3 libxkbcommon0 libsm6 libgbm1 2>&1 | tee -a output/logs/install.log
+          sudo apt-get update 2>&1 | tee output/logs/install_prepare.log
+          sudo apt-get install -y --no-install-recommends blender python3-psutil libegl1 libgl1 libx11-6 libxrender1 libxi6 libxfixes3 libxkbcommon0 libsm6 libgbm1 2>&1 | tee -a output/logs/install_prepare.log
           END=$(date +%s)
-          echo "INSTALL_SECONDS=$((END-START))" >> "$GITHUB_ENV"
+          echo "$((END-START))" > output/install_prepare_seconds.txt
+          dpkg-query -W -f='${Version}' blender | tee output/blender_package_version.txt
           blender --version | tee output/blender_version.txt
           python3 -c 'import psutil; print("psutil", psutil.__version__)'
       - name: Create scene and measure resources
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p output/scene
           python3 prototype/production_readiness/load_01/monitor_process.py --output output/resource_scene.json -- blender --background --python prototype/production_readiness/load_01/create_scene.py -- --output output/scene 2>&1 | tee output/logs/scene.log
           test -s output/scene/load_01_scene.blend
           test -s output/scene/scene_metadata.json
-      - name: Render both orientations and measure resources
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p output/landscape output/portrait
-          python3 prototype/production_readiness/load_01/monitor_process.py --output output/resource_landscape.json -- blender --background output/scene/load_01_scene.blend --python prototype/production_readiness/load_01/run_test.py -- --orientation landscape --output output/landscape 2>&1 | tee output/logs/render_landscape.log
-          python3 prototype/production_readiness/load_01/monitor_process.py --output output/resource_portrait.json -- blender --background output/scene/load_01_scene.blend --python prototype/production_readiness/load_01/run_test.py -- --orientation portrait --output output/portrait 2>&1 | tee output/logs/render_portrait.log
-      - name: Validate frames and collect metrics
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 prototype/production_readiness/load_01/validate_results.py output
-          python3 - <<'PY'
-          import json, os
-          def read(p):
-              with open(p, encoding="utf-8") as f: return json.load(f)
-          root="output"
-          meta=read(root+"/scene/scene_metadata.json")
-          data={
-            "test":"P3 LOAD-01",
-            "blender_version":meta["blender_version"],
-            "scene":meta,
-            "runner_specs_file":"runner_specs.txt",
-            "installation_seconds":int(os.environ.get("INSTALL_SECONDS","0")),
-            "resource_measurements":{
-              "scene_creation":read(root+"/resource_scene.json"),
-              "landscape_render":read(root+"/resource_landscape.json"),
-              "portrait_render":read(root+"/resource_portrait.json")},
-            "render_measurements":{
-              "landscape":read(root+"/landscape_render_metrics.json"),
-              "portrait":read(root+"/portrait_render_metrics.json")},
-            "validation":read(root+"/validation_report.json"),
-            "note":"Upload duration and total elapsed time are recorded in the Actions run summary after upload."
-          }
-          with open(root+"/metrics.json","w",encoding="utf-8") as f: json.dump(data,f,indent=2)
-          print("LOAD-01 metrics collected; validation:",data["validation"]["passed"])
-          PY
-      - name: Upload LOAD-01 evidence
-        id: upload
+      - name: Upload prepared scene and diagnostics
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: qrleon-load-01-results
+          name: qrleon-load-01-prepared
           path: output/
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 7
           compression-level: 6
-      - name: Record upload and total elapsed time
+
+  render-landscape:
+    name: Render LOAD-01 landscape 16:9
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Start timer and create output folders
+        shell: bash
+        run: |
+          echo "START_EPOCH=$(date +%s)" >> "$GITHUB_ENV"
+          mkdir -p output/landscape output/logs
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Download prepared scene
+        uses: actions/download-artifact@v4
+        with:
+          name: qrleon-load-01-prepared
+          path: prepared
+      - name: Record runner specifications
+        shell: bash
+        run: |
+          {
+            echo "UTC: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "OS: $(. /etc/os-release && echo "$PRETTY_NAME")"
+            echo "Kernel: $(uname -sr)"
+            echo "Architecture: $(uname -m)"
+            echo "Logical CPUs: $(nproc)"
+            echo "CPU model: $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2- | xargs)"
+            echo "RAM total bytes: $(awk '/MemTotal/ {print $2 * 1024}' /proc/meminfo)"
+            echo "RAM available bytes: $(awk '/MemAvailable/ {print $2 * 1024}' /proc/meminfo)"
+            echo "Disk: $(df -h "$GITHUB_WORKSPACE" | tail -1)"
+            echo "Python: $(python3 --version)"
+          } | tee output/runner_specs_landscape.txt
+      - name: Install the exact prepared Blender version
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION=$(cat prepared/blender_package_version.txt)
+          sudo apt-get update 2>&1 | tee output/logs/install_landscape.log
+          sudo apt-get install -y --no-install-recommends "blender=$VERSION" python3-psutil libegl1 libgl1 libx11-6 libxrender1 libxi6 libxfixes3 libxkbcommon0 libsm6 libgbm1 2>&1 | tee -a output/logs/install_landscape.log
+          dpkg-query -W -f='${Version}' blender | tee output/blender_package_version_landscape.txt
+          test "$(cat output/blender_package_version_landscape.txt)" = "$VERSION"
+          blender --version | tee output/blender_version_landscape.txt
+      - name: Render landscape and measure resources
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 prototype/production_readiness/load_01/monitor_process.py --output output/resource_landscape.json -- blender --background prepared/scene/load_01_scene.blend --python prototype/production_readiness/load_01/run_test.py -- --orientation landscape --output output/landscape 2>&1 | tee output/logs/render_landscape.log
+      - name: Upload landscape results and partial diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qrleon-load-01-landscape
+          path: output/
+          if-no-files-found: warn
+          retention-days: 7
+          compression-level: 6
+      - name: Record landscape timing
         if: always()
         shell: bash
         run: |
           END=$(date +%s)
-          TOTAL=$((END-START_EPOCH))
-          echo "## LOAD-01 timing summary" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Installation: ${INSTALL_SECONDS:-not completed} seconds" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Scene creation: see resource_scene.json elapsed_seconds" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Rendering: see per-orientation render metrics and resource JSON" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Upload: see Upload LOAD-01 evidence step duration in the job timeline" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Total elapsed (checkout through upload completion): ${TOTAL} seconds" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Runner: ubuntu-latest (standard GitHub-hosted runner)" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Trigger: workflow_dispatch only" >> "$GITHUB_STEP_SUMMARY"
+          echo "Landscape job elapsed seconds: $((END-START_EPOCH))" >> "$GITHUB_STEP_SUMMARY"
+
+  render-portrait:
+    name: Render LOAD-01 portrait 9:16
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Start timer and create output folders
+        shell: bash
+        run: |
+          echo "START_EPOCH=$(date +%s)" >> "$GITHUB_ENV"
+          mkdir -p output/portrait output/logs
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Download prepared scene
+        uses: actions/download-artifact@v4
+        with:
+          name: qrleon-load-01-prepared
+          path: prepared
+      - name: Record runner specifications
+        shell: bash
+        run: |
+          {
+            echo "UTC: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "OS: $(. /etc/os-release && echo "$PRETTY_NAME")"
+            echo "Kernel: $(uname -sr)"
+            echo "Architecture: $(uname -m)"
+            echo "Logical CPUs: $(nproc)"
+            echo "CPU model: $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2- | xargs)"
+            echo "RAM total bytes: $(awk '/MemTotal/ {print $2 * 1024}' /proc/meminfo)"
+            echo "RAM available bytes: $(awk '/MemAvailable/ {print $2 * 1024}' /proc/meminfo)"
+            echo "Disk: $(df -h "$GITHUB_WORKSPACE" | tail -1)"
+            echo "Python: $(python3 --version)"
+          } | tee output/runner_specs_portrait.txt
+      - name: Install the exact prepared Blender version
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION=$(cat prepared/blender_package_version.txt)
+          sudo apt-get update 2>&1 | tee output/logs/install_portrait.log
+          sudo apt-get install -y --no-install-recommends "blender=$VERSION" python3-psutil libegl1 libgl1 libx11-6 libxrender1 libxi6 libxfixes3 libxkbcommon0 libsm6 libgbm1 2>&1 | tee -a output/logs/install_portrait.log
+          dpkg-query -W -f='${Version}' blender | tee output/blender_package_version_portrait.txt
+          test "$(cat output/blender_package_version_portrait.txt)" = "$VERSION"
+          blender --version | tee output/blender_version_portrait.txt
+      - name: Render portrait and measure resources
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 prototype/production_readiness/load_01/monitor_process.py --output output/resource_portrait.json -- blender --background prepared/scene/load_01_scene.blend --python prototype/production_readiness/load_01/run_test.py -- --orientation portrait --output output/portrait 2>&1 | tee output/logs/render_portrait.log
+      - name: Upload portrait results and partial diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qrleon-load-01-portrait
+          path: output/
+          if-no-files-found: warn
+          retention-days: 7
+          compression-level: 6
+      - name: Record portrait timing
+        if: always()
+        shell: bash
+        run: |
+          END=$(date +%s)
+          echo "Portrait job elapsed seconds: $((END-START_EPOCH))" >> "$GITHUB_STEP_SUMMARY"
+
+  validate:
+    name: Validate combined LOAD-01 results
+    needs: [render-landscape, render-portrait]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Start total timer and create output folder
+        shell: bash
+        run: |
+          echo "START_EPOCH=$(date +%s)" >> "$GITHUB_ENV"
+          mkdir -p output
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Download both orientation artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: qrleon-load-01-*
+          merge-multiple: true
+          path: output
+      - name: Validate all metric JSON files and create separate combined summary
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          root = Path("output")
+          required = {
+              "landscape_render_metrics": root / "landscape_render_metrics.json",
+              "portrait_render_metrics": root / "portrait_render_metrics.json",
+              "resource_landscape": root / "resource_landscape.json",
+              "resource_portrait": root / "resource_portrait.json",
+          }
+          loaded = {}
+          for key, path in required.items():
+              if not path.is_file():
+                  raise SystemExit(f"Required metrics file is missing: {path}")
+              try:
+                  with path.open(encoding="utf-8") as handle:
+                      loaded[key] = json.load(handle)
+              except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+                  raise SystemExit(f"Metrics file is not valid JSON: {path}: {exc}")
+
+          summary = {
+              "test": "P3 LOAD-01",
+              "source_files": {key: path.name for key, path in required.items()},
+              "metrics": loaded,
+              "note": "Values are copied from the original metric JSON files; source files are retained unchanged."
+          }
+          destination = root / "combined_metrics_summary.json"
+          with destination.open("w", encoding="utf-8") as handle:
+              json.dump(summary, handle, indent=2, ensure_ascii=False)
+              handle.write("\n")
+          print(f"Created {destination}; all four source metric files are valid JSON.")
+          PY
+      - name: Validate landscape and portrait PNG frames
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 prototype/production_readiness/load_01/validate_results.py output
+      - name: Create final metrics report
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          root = Path("output")
+          with (root / "scene_metadata.json").open(encoding="utf-8") as handle:
+              scene = json.load(handle)
+          with (root / "validation_report.json").open(encoding="utf-8") as handle:
+              validation = json.load(handle)
+          with (root / "combined_metrics_summary.json").open(encoding="utf-8") as handle:
+              combined = json.load(handle)
+          report = {
+              "test": "P3 LOAD-01",
+              "blender_version": scene.get("blender_version"),
+              "scene": scene,
+              "validation": validation,
+              "combined_metrics_summary_file": "combined_metrics_summary.json",
+              "metrics_source_files": combined["source_files"],
+          }
+          with (root / "metrics.json").open("w", encoding="utf-8") as handle:
+              json.dump(report, handle, indent=2, ensure_ascii=False)
+              handle.write("\n")
+          print("LOAD-01 final metrics report created; validation:", validation["passed"])
+          PY
+      - name: Upload final LOAD-01 evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qrleon-load-01-final-results
+          path: output/
+          if-no-files-found: warn
+          retention-days: 7
+          compression-level: 6
+      - name: Record validation timing
+        if: always()
+        shell: bash
+        run: |
+          END=$(date +%s)
+          echo "Validation job elapsed seconds: $((END-START_EPOCH))" >> "$GITHUB_STEP_SUMMARY"
+          echo "Trigger: workflow_dispatch only" >> "$GITHUB_STEP_SUMMARY"
