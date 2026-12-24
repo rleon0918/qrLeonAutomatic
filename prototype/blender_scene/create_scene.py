@@ -3,6 +3,7 @@
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
 import bpy
@@ -12,7 +13,8 @@ from mathutils import Vector
 def parse_output_dir():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", default="build/p2-2", help="Directory for the .blend file and metadata")
-    args = parser.parse_args(bpy.app.argv[bpy.app.argv.index("--") + 1:] if "--" in bpy.app.argv else [])
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    args = parser.parse_args(argv)
     return Path(args.output_dir).resolve()
 
 
