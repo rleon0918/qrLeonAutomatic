@@ -1,8 +1,8 @@
 # Prototype Plan
 
 **Project:** qrLeonAutomatic  
-**Version:** 0.5  
-**Status:** Tahap B — P0, P1, serta P2.1–P2.4 selesai; P2.5 belum dimulai  
+**Version:** 0.6  
+**Status:** Tahap B — P0, P1, serta P2.1–P2.5 selesai; P2.6 belum dimulai  
 **Related:** [VISION.md](VISION.md) · [TECH_STACK.md](TECH_STACK.md) · [COST_ANALYSIS.md](COST_ANALYSIS.md)  
 **Date:** 2026-12-24
 
@@ -74,10 +74,30 @@ Hasil validasi MP4:
 **Bukti:** [Build MP4 P2.4 — run 51493931953](https://github.com/rleon0918/qrLeonAutomatic/actions/runs/51493931953). Artifact: [qrleon-animation-video-p2-4](https://github.com/rleon0918/qrLeonAutomatic/actions/runs/51493931953/artifacts/17730601282).
 
 #### P2.5 — Review hasil video di perangkat pengguna
-**Status: BELUM DIMULAI — menunggu persetujuan pengguna.** Rencana awalnya adalah memastikan artifact MP4 dapat diunduh, dikenali sebagai video, dan diputar pada HP. Konfirmasi pengguna bahwa video P2.4 sudah berhasil diputar telah memenuhi bukti pemutaran tersebut; P2.5 tidak perlu mengunduh atau memutar ulang video kecuali pengguna menghendaki pemeriksaan tambahan. Jika disetujui, tahap ini dapat dibatasi pada pencatatan hasil penerimaan pengguna dan pemeriksaan akhir artifact tanpa merender ulang.
+**Status: SELESAI.** Pengguna mengonfirmasi bahwa file MP4 hasil P2.4 berhasil diunduh dan diputar di HP. Konfirmasi ini menjadi bukti penerimaan/pemutaran pada perangkat pengguna. P2.5 diselesaikan hanya dengan mencatat hasil konfirmasi tersebut; tidak ada render ulang, workflow baru, atau perubahan pada P2.3 dan P2.4.
 
 #### P2.6 — Evaluasi dan dokumentasi
-**Status: BELUM DIMULAI.** Setelah tahapan P2 disetujui dan diselesaikan, rangkum hasil, batasan teknis, waktu/ukuran keluaran, serta rekomendasi langkah berikutnya. Tidak termasuk keputusan untuk produksi animasi skala besar.
+**Status: BELUM DIMULAI — menunggu persetujuan pengguna.**
+
+**Rencana tujuan:**
+- Merangkum hasil P2.1 sampai P2.5 berdasarkan bukti workflow, artifact, dan konfirmasi pengguna.
+- Mencatat teknologi yang benar-benar diuji (Blender 5.0.1, Blender Python API, FFmpeg, GitHub Actions).
+- Mencatat keluaran yang terukur: 48 frame PNG 800×450; MP4 H.264 800×450, 24 FPS, 2 detik, sekitar 63 KB.
+- Menjelaskan batas prototipe: hanya satu scene sederhana dan video 2 detik; belum menguji produksi panjang, karakter, audio, kualitas sinematik, GPU, atau beban render berat.
+- Memberikan kesimpulan dan rekomendasi teknis tahap berikutnya tanpa langsung mengimplementasikannya.
+
+**File yang direncanakan:**
+- `PROTOTYPE_PLAN.md` — memperbarui status P2.6 dan kesimpulan akhir P2.
+- `docs/decisions/TDR-002-prototype-evaluation.md` — dokumen evaluasi/keputusan teknis berisi bukti, hasil pengukuran yang tersedia, keterbatasan, risiko, dan rekomendasi.
+
+**Kriteria keberhasilan P2.6:**
+1. Seluruh hasil P2.1–P2.5 dirangkum akurat dan memiliki tautan bukti.
+2. Fakta terukur dipisahkan dari hal yang belum diuji; tidak ada klaim berlebihan.
+3. Batas runner, biaya, dan kebutuhan pengujian lanjutan dijelaskan.
+4. Rekomendasi tahap berikutnya disampaikan untuk ditinjau, bukan dijalankan otomatis.
+5. Dokumentasi lolos pemeriksaan repository yang relevan jika ada perubahan yang memicunya.
+
+**Batas pekerjaan:** P2.6 hanya evaluasi dan dokumentasi. Tidak membuat workflow baru, tidak mengubah kode P2.1–P2.4, tidak menjalankan render, dan tidak mengaktifkan layanan berbayar. Implementasi tahap berikutnya memerlukan persetujuan terpisah.
 
 ## 4. Kriteria keberhasilan
 - Workflow dapat dipicu dari GitHub.
@@ -91,4 +111,4 @@ Hasil validasi MP4:
 Belum menjanjikan karakter konsisten, animasi panjang, kualitas sinematik, render 3D kompleks, voice-over, atau produksi otomatis penuh. Prototipe ini hanya membuktikan satu scene sederhana dan video pendek.
 
 ## 6. Langkah berikutnya
-P2.5 belum boleh dimulai sebelum persetujuan pengguna. Tidak ada tahap lanjutan yang dijalankan otomatis.
+P2.5 selesai berdasarkan konfirmasi pengguna. P2.6 menunggu persetujuan pengguna sebelum dikerjakan. Tidak ada tahap lanjutan yang dijalankan otomatis.
