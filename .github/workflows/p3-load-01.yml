@@ -12,13 +12,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - name: Start timer and create output folders
+      - name: Start timer
         shell: bash
         run: |
           echo "START_EPOCH=$(date +%s)" >> "$GITHUB_ENV"
-          mkdir -p output/scene output/logs
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Create output folders
+        shell: bash
+        run: mkdir -p output/scene output/logs
       - name: Record runner specifications
         shell: bash
         run: |
@@ -69,13 +71,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - name: Start timer and create output folders
+      - name: Start timer
         shell: bash
         run: |
           echo "START_EPOCH=$(date +%s)" >> "$GITHUB_ENV"
-          mkdir -p output/landscape output/logs
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Create output folders
+        shell: bash
+        run: mkdir -p output/landscape output/logs
       - name: Download prepared scene
         uses: actions/download-artifact@v4
         with:
@@ -133,13 +137,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - name: Start timer and create output folders
+      - name: Start timer
         shell: bash
         run: |
           echo "START_EPOCH=$(date +%s)" >> "$GITHUB_ENV"
-          mkdir -p output/portrait output/logs
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Create output folders
+        shell: bash
+        run: mkdir -p output/portrait output/logs
       - name: Download prepared scene
         uses: actions/download-artifact@v4
         with:
@@ -197,13 +203,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - name: Start total timer and create output folder
+      - name: Start total timer
         shell: bash
         run: |
           echo "START_EPOCH=$(date +%s)" >> "$GITHUB_ENV"
-          mkdir -p output
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Create output folder
+        shell: bash
+        run: mkdir -p output
       - name: Download both orientation artifacts
         uses: actions/download-artifact@v4
         with:
