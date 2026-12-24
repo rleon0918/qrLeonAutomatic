@@ -15,7 +15,7 @@ jobs:
       - name: Checkout character project branch
         uses: actions/checkout@v4
         with:
-          ref: improve/character-animation-01
+          ref: improve/character-animation-02
 
       - name: Prepare output folders
         run: mkdir -p output/character
@@ -47,7 +47,7 @@ jobs:
             --python prototype/character/validate_character.py -- \
             output/character 2>&1 | tee output/character/validation.log
           test -s output/character/character_test_report.json
-          test "$(find output/character -maxdepth 1 -name 'robot_frame_*.png' | wc -l)" -eq 9
+          test "$(find output/character -maxdepth 1 -name 'robot_frame_*.png' | wc -l)" -eq 48
           python3 - <<'PY'
           import json
           from pathlib import Path
@@ -59,7 +59,7 @@ jobs:
           assert report["status"] == "PASS"
           assert report["walk_cycle_change_detected"] is True
           assert report["right_forearm_wave_change_detected"] is True
-          assert len(report["rendered_frames"]) == 9
+          assert len(report["rendered_frames"]) == 48
           assert metadata["render_performed"] is True
           print("CHARACTER_ARTIFACTS_VALIDATION=PASS")
           PY
@@ -77,8 +77,8 @@ jobs:
               root.glob("robot_frame_*.png"),
               key=lambda p: int(p.stem.rsplit("_", 1)[1])
           )
-          if len(paths) != 9:
-              raise SystemExit(f"Expected 9 PNG frames, found {len(paths)}")
+          if len(paths) != 48:
+              raise SystemExit(f"Expected 48 PNG frames, found {len(paths)}")
 
           frames = [Image.open(path).convert("RGB").quantize(colors=128) for path in paths]
           sequence = frames + frames[-2:0:-1]
@@ -87,7 +87,7 @@ jobs:
               output,
               save_all=True,
               append_images=sequence[1:],
-              duration=180,
+              duration=40,
               loop=0,
               optimize=True,
               disposal=2,
