@@ -1,9 +1,11 @@
-import argparse, json, os, time
+import argparse, json, os, sys, time
 import bpy
 p=argparse.ArgumentParser()
 p.add_argument("--orientation",choices=("landscape","portrait"),required=True)
 p.add_argument("--start-frame",type=int,required=True); p.add_argument("--end-frame",type=int,required=True)
-p.add_argument("--output",required=True); a=p.parse_args()
+p.add_argument("--output",required=True)
+argv=sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else []
+a=p.parse_args(argv)
 if not (1<=a.start_frame<=a.end_frame<=240) or a.end_frame-a.start_frame+1!=60: raise SystemExit("Each chunk must contain 60 global frames in 1..240.")
 s=bpy.context.scene
 w,h=(1280,720) if a.orientation=="landscape" else (720,1280)
