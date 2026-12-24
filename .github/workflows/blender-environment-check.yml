@@ -1,0 +1,68 @@
+name: Blender Environment Check
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/blender-environment-check.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: blender-environment-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  inspect-environment:
+    name: Inspect runner and Blender Python API
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Inspect runner resources
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "=== Operating system ==="
+          cat /etc/os-release
+          echo "=== Kernel ==="
+          uname -a
+          echo "=== CPU ==="
+          nproc
+          lscpu | sed -n '1,24p'
+          echo "=== Memory ==="
+          free -h
+          echo "=== Disk ==="
+          df -h "$GITHUB_WORKSPACE"
+          echo "=== System Python ==="
+          python3 --version
+
+      - name: Inspect and install Blender package
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          echo "=== Blender package candidate ==="
+          apt-cache policy blender
+          sudo apt-get install -y --no-install-recommends blender
+          echo "=== Installed Blender version ==="
+          blender --version | head -n 8
+          echo "=== Disk after installation ==="
+          df -h "$GITHUB_WORKSPACE"
+
+      - name: Verify Blender background mode and Python API
+        shell: bash
+        run: |
+          set -euo pipefail
+          blender --background --factory-startup --python-expr '
+          import bpy
+          import sys
+          print("BLENDER_VERSION=" + bpy.app.version_string)
+          print("BLENDER_BINARY=" + bpy.app.binary_path)
+          print("BLENDER_PYTHON=" + sys.version.replace("\\n", " "))
+          print("SCENE_RENDER_ENGINE=" + bpy.context.scene.render.engine)
+          assert bpy.app.version >= (3, 6, 0), "Blender version is older than the minimum test baseline"
+          assert bpy.context.scene is not None, "Blender did not initialize a scene"
+          print("BLENDER_BACKGROUND_API_CHECK=PASS")
+          '
