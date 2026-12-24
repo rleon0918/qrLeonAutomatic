@@ -26,6 +26,8 @@ def create_scene(output_dir):
     bpy.ops.wm.read_factory_settings(use_empty=True)
 
     scene = bpy.context.scene
+    if scene.world is None:
+        scene.world = bpy.data.worlds.new("Scene_World")
     scene.render.engine = "BLENDER_EEVEE_NEXT"
     scene.render.resolution_x = 800
     scene.render.resolution_y = 450
