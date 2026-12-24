@@ -120,10 +120,8 @@ def animate(arm):
         key("upper_arm.R", frame, (0.0, 0.0, -0.9))
         key("forearm.R", frame, (angle, 0.0, 0.0))
 
-    if arm.animation_data and arm.animation_data.action:
-        for fcurve in arm.animation_data.action.fcurves:
-            for point in fcurve.keyframe_points:
-                point.interpolation = "BEZIER"
+    # Blender's default keyframe interpolation is Bezier. Avoid direct
+    # Action.fcurves access because Blender 5 uses layered/slotted Actions.
     scene.frame_set(1)
 
 
