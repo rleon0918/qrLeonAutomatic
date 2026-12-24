@@ -1,8 +1,8 @@
 # Prototype Plan
 
 **Project:** qrLeonAutomatic  
-**Version:** 0.6  
-**Status:** Tahap B — P0, P1, serta P2.1–P2.5 selesai; P2.6 belum dimulai  
+**Version:** 0.7  
+**Status:** Tahap B — P0, P1, serta P2.1–P2.6 selesai  
 **Related:** [VISION.md](VISION.md) · [TECH_STACK.md](TECH_STACK.md) · [COST_ANALYSIS.md](COST_ANALYSIS.md)  
 **Date:** 2026-12-24
 
@@ -42,7 +42,7 @@ Membuktikan bahwa proyek dapat menerima pemicu GitHub, menjalankan kode pada clo
 ### P2 — Blender + Python cloud prototype
 
 #### P2.1 — Environment check
-**Status: SELESAI.** GitHub Actions berhasil menyiapkan Blender 5.0.1 pada Ubuntu runner, menjalankan Blender dalam background mode, dan mengimpor `bpy`. Uji ini membuktikan kesiapan dasar lingkungan, bukan performa render berat atau ketersediaan GPU.
+**Status: SELESAI.** GitHub Actions berhasil menyiapkan Blender 5.0.1 pada Ubuntu 26.04.1 LTS runner, menjalankan Blender dalam background mode, dan mengimpor `bpy`. Pada job pemeriksaan, log mencatat 4 CPU, sekitar 15 GiB RAM, dan sekitar 86 GB disk tersedia. Ini adalah observasi satu job, bukan jaminan kapasitas tetap. GPU tidak diuji.
 
 **Bukti:** [Blender Environment Check — run 51471147538](https://github.com/rleon0918/qrLeonAutomatic/actions/runs/51471147538).
 
@@ -52,14 +52,14 @@ Membuktikan bahwa proyek dapat menerima pemicu GitHub, menjalankan kode pada clo
 **Bukti:** [Blender Scene P2.2 — run 51479536120](https://github.com/rleon0918/qrLeonAutomatic/actions/runs/51479536120). Artifact: [qrleon-blender-scene-p2-2](https://github.com/rleon0918/qrLeonAutomatic/actions/artifacts/17724653121).
 
 #### P2.3 — Render animation frames
-**Status: SELESAI.** Workflow menghasilkan 48 PNG dari scene P2.2. Semua frame diverifikasi tidak kosong, memiliki signature PNG valid, dan berukuran 800×450. Frame disimpan sebagai artifact. Pengguna mengonfirmasi berhasil mengunduh seluruh 48 PNG ke HP.
+**Status: SELESAI.** Workflow menghasilkan 48 PNG berurutan. Semua frame diperiksa memiliki signature PNG valid, tidak kosong/terpotong menurut pemeriksaan ukuran, dan berukuran 800×450. Total ukuran file frame yang dicatat: 15.835.049 byte. Pengguna mengonfirmasi berhasil mengunduh seluruh 48 PNG ke HP.
 
 **Bukti:** [Blender Render P2.3 — run 51483698139](https://github.com/rleon0918/qrLeonAutomatic/actions/runs/51483698139). Artifact: [qrleon-blender-rendered-frames-p2-3](https://github.com/rleon0918/qrLeonAutomatic/actions/runs/51483698139/artifacts/17728400284).
 
-**Batas:** P2.3 menghasilkan frame PNG; tahap ini tidak membuat MP4.
+**Catatan:** Workflow P2.3 membangun ulang scene dari script P2.2 sebelum merender, bukan mengunduh artifact `.blend` P2.2 secara langsung. Validasi otomatis memeriksa integritas dan dimensi PNG, bukan kualitas artistik setiap frame.
 
 #### P2.4 — Build MP4 from existing P2.3 frames
-**Status: SELESAI.** Workflow baru mengambil artifact P2.3 yang sudah ada, memvalidasi 48 frame, lalu menggabungkannya dengan FFmpeg. P2.3 tidak diubah dan tidak dijalankan ulang.
+**Status: SELESAI.** Workflow mengambil artifact P2.3 yang sudah ada, memvalidasi 48 frame, lalu menggabungkannya dengan FFmpeg. P2.3 tidak diubah dan tidak dijalankan ulang.
 
 Hasil validasi MP4:
 - Codec: H.264
@@ -74,41 +74,38 @@ Hasil validasi MP4:
 **Bukti:** [Build MP4 P2.4 — run 51493931953](https://github.com/rleon0918/qrLeonAutomatic/actions/runs/51493931953). Artifact: [qrleon-animation-video-p2-4](https://github.com/rleon0918/qrLeonAutomatic/actions/runs/51493931953/artifacts/17730601282).
 
 #### P2.5 — Review hasil video di perangkat pengguna
-**Status: SELESAI.** Pengguna mengonfirmasi bahwa file MP4 hasil P2.4 berhasil diunduh dan diputar di HP. Konfirmasi ini menjadi bukti penerimaan/pemutaran pada perangkat pengguna. P2.5 diselesaikan hanya dengan mencatat hasil konfirmasi tersebut; tidak ada render ulang, workflow baru, atau perubahan pada P2.3 dan P2.4.
+**Status: SELESAI.** Pengguna mengonfirmasi bahwa file MP4 hasil P2.4 berhasil diunduh dan diputar di HP. Konfirmasi ini menjadi bukti penerimaan/pemutaran pada perangkat pengguna. P2.5 diselesaikan hanya dengan mencatat konfirmasi tersebut; tidak ada render ulang atau workflow baru.
 
 #### P2.6 — Evaluasi dan dokumentasi
-**Status: BELUM DIMULAI — menunggu persetujuan pengguna.**
+**Status: SELESAI.** Evaluasi teknis P2.1–P2.5 telah dirangkum berdasarkan workflow, konfigurasi, artifact, log, dan konfirmasi pengguna.
 
-**Rencana tujuan:**
-- Merangkum hasil P2.1 sampai P2.5 berdasarkan bukti workflow, artifact, dan konfirmasi pengguna.
-- Mencatat teknologi yang benar-benar diuji (Blender 5.0.1, Blender Python API, FFmpeg, GitHub Actions).
-- Mencatat keluaran yang terukur: 48 frame PNG 800×450; MP4 H.264 800×450, 24 FPS, 2 detik, sekitar 63 KB.
-- Menjelaskan batas prototipe: hanya satu scene sederhana dan video 2 detik; belum menguji produksi panjang, karakter, audio, kualitas sinematik, GPU, atau beban render berat.
-- Memberikan kesimpulan dan rekomendasi teknis tahap berikutnya tanpa langsung mengimplementasikannya.
+Dokumen evaluasi: [TDR-002 — Evaluasi Prototipe Cloud Animation P2](decisions/TDR-002-prototype-evaluation.md).
 
-**File yang direncanakan:**
-- `PROTOTYPE_PLAN.md` — memperbarui status P2.6 dan kesimpulan akhir P2.
-- `docs/decisions/TDR-002-prototype-evaluation.md` — dokumen evaluasi/keputusan teknis berisi bukti, hasil pengukuran yang tersedia, keterbatasan, risiko, dan rekomendasi.
+Kesimpulan:
+- Jalur minimal Blender scene → 48 PNG → MP4 H.264 → unduh dan putar di HP berhasil.
+- Blender + Python API dan FFmpeg layak dipertahankan sebagai kandidat eksperimen lanjutan.
+- Belum ada keputusan final untuk renderer produksi, 2D/3D, AI, voice-over, atau infrastruktur cloud produksi.
 
-**Kriteria keberhasilan P2.6:**
-1. Seluruh hasil P2.1–P2.5 dirangkum akurat dan memiliki tautan bukti.
-2. Fakta terukur dipisahkan dari hal yang belum diuji; tidak ada klaim berlebihan.
-3. Batas runner, biaya, dan kebutuhan pengujian lanjutan dijelaskan.
-4. Rekomendasi tahap berikutnya disampaikan untuk ditinjau, bukan dijalankan otomatis.
-5. Dokumentasi lolos pemeriksaan repository yang relevan jika ada perubahan yang memicunya.
+Hal yang **belum diuji atau belum dikonfirmasi**:
+- GPU dan performa render dengan beban berat.
+- Peak RAM/CPU dan waktu render terukur yang dapat dibandingkan.
+- Resolusi tinggi, animasi panjang, scene kompleks, banyak scene, dan job paralel.
+- Desain/rig karakter, konsistensi visual, kualitas sinematik, serta pemeriksaan artistik frame secara menyeluruh.
+- Audio, musik, dialog, voice-over, dan sinkronisasi.
+- Biaya tagihan aktual, kebutuhan penyimpanan jangka panjang, dan kapasitas produksi.
 
-**Batas pekerjaan:** P2.6 hanya evaluasi dan dokumentasi. Tidak membuat workflow baru, tidak mengubah kode P2.1–P2.4, tidak menjalankan render, dan tidak mengaktifkan layanan berbayar. Implementasi tahap berikutnya memerlukan persetujuan terpisah.
+**Batas:** P2.6 hanya evaluasi dan dokumentasi. Tidak membuat workflow baru, tidak mengubah kode P2.1–P2.4, tidak melakukan rendering, dan tidak mengaktifkan layanan berbayar. P2.6 tidak otomatis memberi persetujuan untuk tahap implementasi berikutnya.
 
 ## 4. Kriteria keberhasilan
 - Workflow dapat dipicu dari GitHub.
 - Script berjalan dan keluar dengan status benar.
 - Keluaran visual dan metadata tervalidasi.
 - Artifact dapat diunduh dan dibuka melalui HP.
-- Log menjelaskan hasil; waktu, ukuran, batas runner, dan biaya dicatat.
+- Log menjelaskan hasil; waktu, ukuran, batas runner, dan biaya dicatat sejauh bukti tersedia. Metrik yang tidak direkam ditandai belum diuji/belum diketahui.
 - Tidak ada layanan berbayar tanpa persetujuan.
 
 ## 5. Belum dijanjikan
 Belum menjanjikan karakter konsisten, animasi panjang, kualitas sinematik, render 3D kompleks, voice-over, atau produksi otomatis penuh. Prototipe ini hanya membuktikan satu scene sederhana dan video pendek.
 
 ## 6. Langkah berikutnya
-P2.5 selesai berdasarkan konfirmasi pengguna. P2.6 menunggu persetujuan pengguna sebelum dikerjakan. Tidak ada tahap lanjutan yang dijalankan otomatis.
+P2.6 selesai. Evaluasi dan rekomendasi disampaikan untuk ditinjau pengguna. Tidak ada implementasi tahap berikutnya yang dimulai; diperlukan persetujuan pengguna secara terpisah.
