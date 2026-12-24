@@ -1,0 +1,131 @@
+name: Build MP4 Video P2.4
+
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: build-mp4-p2-4-\${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-video:
+    name: Assemble P2.3 frames into MP4
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Download the existing P2.3 frame artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: qrleon-blender-rendered-frames-p2-3
+          repository: \${{ github.repository }}
+          run-id: 51483698139
+          github-token: \${{ github.token }}
+          path: build/p2-4/source
+
+      - name: Verify the 48 source PNG frames
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s build/p2-4/source/render_manifest.json
+          python3 - <<'PY'
+          import json
+          import struct
+          from pathlib import Path
+
+          root = Path("build/p2-4/source")
+          frames = root / "frames"
+          expected = [frames / f"frame_{n:04d}.png" for n in range(1, 49)]
+          assert all(path.is_file() for path in expected), "One or more P2.3 frames are missing"
+          assert len(list(frames.glob("frame_*.png"))) == 48, "Unexpected number of PNG frames"
+          for path in expected:
+              data = path.read_bytes()
+              assert len(data) > 24, f"Empty/truncated PNG: {path.name}"
+              assert data[:8] == b"\x89PNG\r\n\x1a\n", f"Invalid PNG signature: {path.name}"
+              assert data[12:16] == b"IHDR", f"Missing IHDR: {path.name}"
+              assert struct.unpack(">II", data[16:24]) == (800, 450), f"Wrong dimensions: {path.name}"
+          manifest = json.loads((root / "render_manifest.json").read_text())
+          assert manifest["frame_count"] == 48
+          assert manifest["resolution"] == [800, 450]
+          print("P2_4_SOURCE_FRAMES_VALIDATION=PASS")
+          print("P2_4_SOURCE_FRAME_COUNT=48")
+          PY
+
+      - name: Install FFmpeg
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          ffmpeg -version | head -n 2
+          ffprobe -version | head -n 1
+
+      - name: Assemble 48 PNG frames into MP4
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/p2-4/output
+          ffmpeg -hide_banner -loglevel info -y \
+            -framerate 24 \
+            -start_number 1 \
+            -i "build/p2-4/source/frames/frame_%04d.png" \
+            -frames:v 48 \
+            -c:v libx264 \
+            -preset medium \
+            -crf 18 \
+            -pix_fmt yuv420p \
+            -movflags +faststart \
+            build/p2-4/output/qrleon-animation-p2-4.mp4
+          test -s build/p2-4/output/qrleon-animation-p2-4.mp4
+
+      - name: Independently validate the MP4 output
+        shell: bash
+        run: |
+          set -euo pipefail
+          ffprobe -v error \
+            -select_streams v:0 \
+            -count_frames \
+            -show_entries stream=codec_name,width,height,r_frame_rate,nb_read_frames,duration \
+            -show_entries format=duration,size,format_name \
+            -of json \
+            build/p2-4/output/qrleon-animation-p2-4.mp4 > build/p2-4/output/video_metadata.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          video = Path("build/p2-4/output/qrleon-animation-p2-4.mp4")
+          info = json.loads(Path("build/p2-4/output/video_metadata.json").read_text())
+          assert video.is_file() and video.stat().st_size > 0
+          assert info["streams"], "No video stream found"
+          stream = info["streams"][0]
+          assert stream["codec_name"] == "h264", stream
+          assert (stream["width"], stream["height"]) == (800, 450), stream
+          assert stream["r_frame_rate"] == "24/1", stream
+          assert int(stream["nb_read_frames"]) == 48, stream
+          duration = float(info["format"]["duration"])
+          assert abs(duration - 2.0) < 0.05, f"Unexpected duration: {duration}"
+          print("P2_4_MP4_VALIDATION=PASS")
+          print(f"P2_4_CODEC={stream['codec_name']}")
+          print(f"P2_4_RESOLUTION={stream['width']}x{stream['height']}")
+          print(f"P2_4_FRAME_RATE={stream['r_frame_rate']}")
+          print(f"P2_4_FRAME_COUNT={stream['nb_read_frames']}")
+          print(f"P2_4_DURATION_SECONDS={duration:.3f}")
+          print(f"P2_4_FILE_SIZE_BYTES={video.stat().st_size}")
+          PY
+
+      - name: Upload the MP4 video artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: qrleon-animation-video-p2-4
+          path: |
+            build/p2-4/output/qrleon-animation-p2-4.mp4
+            build/p2-4/output/video_metadata.json
+          if-no-files-found: error
+          retention-days: 7
