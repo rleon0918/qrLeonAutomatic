@@ -39,6 +39,16 @@ signal.signal(signal.SIGINT, forward_signal)
 signal.signal(signal.SIGTERM, forward_signal)
 
 
+def process_group_exists():
+    try:
+        os.killpg(child.pid, 0)
+        return True
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+
+
 def save_metrics(exit_code, elapsed, final):
     cpu_count = psutil.cpu_count(logical=True) or 1
     cpu_delta = max(0, cpu_samples[-1][1] - cpu_samples[0][1]) if len(cpu_samples) > 1 else 0
@@ -62,7 +72,7 @@ def save_metrics(exit_code, elapsed, final):
 
 
 save_metrics(None, 0, False)
-while child.poll() is None:
+while child.poll() is None or (interrupted["signal"] is not None and process_group_exists()):
     if interrupted["kill_deadline"] is not None and time.monotonic() >= interrupted["kill_deadline"]:
         try:
             os.killpg(child.pid, signal.SIGKILL)
