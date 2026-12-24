@@ -1,10 +1,11 @@
-import argparse, json, math, os, time
+import argparse, json, math, os, sys, time
 import bpy
 from mathutils import Vector
 
 p = argparse.ArgumentParser()
 p.add_argument("--output", required=True)
-a = p.parse_args()
+argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+a = p.parse_args(argv)
 t0 = time.perf_counter()
 bpy.ops.wm.read_factory_settings(use_empty=True)
 s = bpy.context.scene
