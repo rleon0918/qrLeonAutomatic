@@ -1,0 +1,70 @@
+name: Character Prototype — Rig and Render Test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  character-test:
+    name: Build, validate, and preview robot
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Prepare output folders
+        run: mkdir -p output/character
+
+      - name: Install Blender
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends blender
+          blender --version | tee output/character/blender_version.txt
+
+      - name: Create rigged robot scene
+        shell: bash
+        run: |
+          set -euo pipefail
+          blender --background --factory-startup \
+            --python prototype/character/create_robot.py -- \
+            --output-dir output/character 2>&1 | tee output/character/create_scene.log
+          test -s output/character/qrleon_robot_character.blend
+          test -s output/character/character_metadata.json
+
+      - name: Validate rig, animation, and render preview frames
+        shell: bash
+        run: |
+          set -euo pipefail
+          blender --background output/character/qrleon_robot_character.blend \
+            --python prototype/character/validate_character.py -- \
+            output/character 2>&1 | tee output/character/validation.log
+          test -s output/character/character_test_report.json
+          test "$(find output/character -maxdepth 1 -name 'robot_frame_*.png' | wc -l)" -eq 5
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("output/character")
+          metadata = json.loads((root / "character_metadata.json").read_text())
+          report = json.loads((root / "character_test_report.json").read_text())
+          assert metadata["stage"] == "CHARACTER-PROTOTYPE-01"
+          assert metadata["bone_count"] >= 11
+          assert report["status"] == "PASS"
+          assert report["walk_cycle_change_detected"] is True
+          assert len(report["rendered_frames"]) == 5
+          print("CHARACTER_ARTIFACTS_VALIDATION=PASS")
+          PY
+
+      - name: Upload character test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qrleon-character-prototype-test
+          path: output/character/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 6
