@@ -1,37 +1,106 @@
-import argparse,json,os,signal,subprocess,sys,time
+import argparse
+import json
+import os
+import signal
+import subprocess
+import sys
+import time
+
 import psutil
-p=argparse.ArgumentParser(); p.add_argument("--output",required=True); p.add_argument("--interval",type=float,default=.5)
-p.add_argument("command",nargs=argparse.REMAINDER); a=p.parse_args()
-cmd=a.command[1:] if a.command and a.command[0]=="--" else a.command
-if not cmd: p.error("command required after --")
-os.makedirs(os.path.dirname(os.path.abspath(a.output)),exist_ok=True)
-start=time.perf_counter(); child=subprocess.Popen(cmd,start_new_session=True); rss=[]; cpu=[]; caught={"signal":None}
-def forward(sig,_frame):
-    caught["signal"]=sig
-    try: os.killpg(child.pid,sig)
-    except ProcessLookupError: pass
-signal.signal(signal.SIGINT,forward); signal.signal(signal.SIGTERM,forward)
-def save(code,elapsed,final):
-    n=psutil.cpu_count(logical=True) or 1; delta=max(0,cpu[-1][1]-cpu[0][1]) if len(cpu)>1 else 0
-    data={"command":cmd,"exit_code":code,"elapsed_seconds":round(elapsed,3),
-    "average_process_tree_cpu_percent_of_runner":round(delta/elapsed/n*100,2) if elapsed else 0,
-    "average_process_tree_rss_mb":round(sum(rss)/len(rss)/1048576,2) if rss else None,
-    "peak_process_tree_rss_mb":round(max(rss)/1048576,2) if rss else None,
-    "sampling_interval_seconds":a.interval,"sample_count":len(rss),"interrupt_signal":caught["signal"],"final":final}
-    tmp=a.output+".tmp"
-    with open(tmp,"w") as f: json.dump(data,f,indent=2)
-    os.replace(tmp,a.output)
-save(None,0,False)
-while child.poll() is None:
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--output", required=True)
+parser.add_argument("--interval", type=float, default=0.5)
+parser.add_argument("command", nargs=argparse.REMAINDER)
+args = parser.parse_args()
+command = args.command[1:] if args.command and args.command[0] == "--" else args.command
+if not command:
+    parser.error("command required after --")
+
+os.makedirs(os.path.dirname(os.path.abspath(args.output)), exist_ok=True)
+started = time.perf_counter()
+child = subprocess.Popen(command, start_new_session=True)
+rss_samples = []
+cpu_samples = []
+interrupted = {"signal": None, "kill_deadline": None}
+
+
+def forward_signal(signum, _frame):
+    if interrupted["signal"] is None:
+        interrupted["signal"] = signum
+        interrupted["kill_deadline"] = time.monotonic() + 30.0
     try:
-        root=psutil.Process(child.pid); procs=[root]+root.children(recursive=True)
-    except psutil.Error: procs=[]
-    mem=0; ct=0
-    for proc in procs:
+        os.killpg(child.pid, signum)
+    except ProcessLookupError:
+        pass
+
+
+signal.signal(signal.SIGINT, forward_signal)
+signal.signal(signal.SIGTERM, forward_signal)
+
+
+def save_metrics(exit_code, elapsed, final):
+    cpu_count = psutil.cpu_count(logical=True) or 1
+    cpu_delta = max(0, cpu_samples[-1][1] - cpu_samples[0][1]) if len(cpu_samples) > 1 else 0
+    data = {
+        "command": command,
+        "exit_code": exit_code,
+        "elapsed_seconds": round(elapsed, 3),
+        "average_process_tree_cpu_percent_of_runner": round(cpu_delta / elapsed / cpu_count * 100, 2) if elapsed else 0,
+        "average_process_tree_rss_mb": round(sum(rss_samples) / len(rss_samples) / 1048576, 2) if rss_samples else None,
+        "peak_process_tree_rss_mb": round(max(rss_samples) / 1048576, 2) if rss_samples else None,
+        "sampling_interval_seconds": args.interval,
+        "sample_count": len(rss_samples),
+        "interrupt_signal": interrupted["signal"],
+        "sigkill_sent": interrupted.get("sigkill_sent", False),
+        "final": final,
+    }
+    temporary = args.output + ".tmp"
+    with open(temporary, "w", encoding="utf-8") as handle:
+        json.dump(data, handle, indent=2)
+    os.replace(temporary, args.output)
+
+
+save_metrics(None, 0, False)
+while child.poll() is None:
+    if interrupted["kill_deadline"] is not None and time.monotonic() >= interrupted["kill_deadline"]:
         try:
-            mem+=proc.memory_info().rss; t=proc.cpu_times(); ct+=t.user+t.system
-        except psutil.Error: pass
-    rss.append(mem); cpu.append((time.perf_counter(),ct)); save(None,time.perf_counter()-start,False); time.sleep(a.interval)
-code=child.wait(); elapsed=time.perf_counter()-start; save(code,elapsed,True)
-print("LOAD02_RESOURCE_METRICS="+json.dumps({"exit_code":code,"elapsed_seconds":round(elapsed,3),"samples":len(rss)}))
-sys.exit(code)
+            os.killpg(child.pid, signal.SIGKILL)
+            interrupted["sigkill_sent"] = True
+        except ProcessLookupError:
+            pass
+        interrupted["kill_deadline"] = None
+
+    try:
+        root_process = psutil.Process(child.pid)
+        processes = [root_process] + root_process.children(recursive=True)
+    except psutil.Error:
+        processes = []
+
+    memory_bytes = 0
+    cpu_seconds = 0.0
+    for process in processes:
+        try:
+            memory_bytes += process.memory_info().rss
+            times = process.cpu_times()
+            cpu_seconds += times.user + times.system
+        except psutil.Error:
+            pass
+
+    rss_samples.append(memory_bytes)
+    cpu_samples.append((time.perf_counter(), cpu_seconds))
+    save_metrics(None, time.perf_counter() - started, False)
+    time.sleep(min(args.interval, 0.5))
+
+exit_code = child.wait()
+elapsed = time.perf_counter() - started
+save_metrics(exit_code, elapsed, True)
+print(json.dumps({
+    "exit_code": exit_code,
+    "elapsed_seconds": round(elapsed, 3),
+    "peak_process_tree_rss_mb": round(max(rss_samples) / 1048576, 2) if rss_samples else None,
+    "sample_count": len(rss_samples),
+    "interrupt_signal": interrupted["signal"],
+    "sigkill_sent": interrupted.get("sigkill_sent", False),
+}))
+sys.exit(exit_code)
