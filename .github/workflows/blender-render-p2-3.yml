@@ -33,7 +33,7 @@ jobs:
           free -h
           df -h .
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends blender
+          sudo apt-get install -y --no-install-recommends blender libegl1 libgl1 libx11-6 libxrender1 libxi6 libxfixes3 libxkbcommon0 libsm6 libgbm1
           blender --version | head -n 8
 
       - name: Recreate the P2.2 scene file
