@@ -1,0 +1,94 @@
+name: Blender Render Frames P2.3
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "prototype/blender_scene/**"
+      - ".github/workflows/blender-render-p2-3.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: blender-render-p2-3-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  render-frames:
+    name: Render and validate 48 PNG frames
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Inspect runner and install Blender
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "Runner: $(uname -a)"
+          echo "CPU count: $(nproc)"
+          free -h
+          df -h .
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends blender
+          blender --version | head -n 8
+
+      - name: Recreate the P2.2 scene file
+        shell: bash
+        run: |
+          set -euo pipefail
+          blender --background --factory-startup \
+            --python prototype/blender_scene/create_scene.py -- \
+            --output-dir "$GITHUB_WORKSPACE/build/p2-3/input"
+          test -s build/p2-3/input/p2_2_programmatic_scene.blend
+          test -s build/p2-3/input/scene_metadata.json
+
+      - name: Render frames 1 through 48 from the saved P2.2 scene
+        shell: bash
+        run: |
+          set -euo pipefail
+          blender --background build/p2-3/input/p2_2_programmatic_scene.blend \
+            --python prototype/blender_scene/render_frames.py -- \
+            --output-dir "$GITHUB_WORKSPACE/build/p2-3/frames"
+
+      - name: Independently verify all PNG files
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          import struct
+          from pathlib import Path
+
+          directory = Path("build/p2-3/frames")
+          files = sorted(directory.glob("frame_*.png"))
+          expected = [directory / f"frame_{n:04d}.png" for n in range(1, 49)]
+          assert files == expected, f"Expected exactly 48 sequential frames; found {len(files)}"
+          total_bytes = 0
+          for path in expected:
+              data = path.read_bytes()
+              assert len(data) > 24, f"Empty/truncated PNG: {path}"
+              assert data[:8] == b"\x89PNG\r\n\x1a\n", f"Bad PNG signature: {path}"
+              assert data[12:16] == b"IHDR", f"Missing IHDR: {path}"
+              width, height = struct.unpack(">II", data[16:24])
+              assert (width, height) == (800, 450), f"Wrong size {width}x{height}: {path}"
+              total_bytes += len(data)
+          manifest = json.loads(Path("build/p2-3/render_manifest.json").read_text())
+          assert manifest["frame_count"] == 48
+          assert manifest["resolution"] == [800, 450]
+          print("P2_3_INDEPENDENT_PNG_CHECK=PASS")
+          print(f"P2_3_TOTAL_BYTES={total_bytes}")
+          PY
+
+      - name: Upload P2.3 rendered frames
+        uses: actions/upload-artifact@v4
+        with:
+          name: qrleon-blender-rendered-frames-p2-3
+          path: |
+            build/p2-3/frames/*.png
+            build/p2-3/render_manifest.json
+          if-no-files-found: error
+          retention-days: 7
