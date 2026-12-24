@@ -1,23 +1,27 @@
-# P2.2 — Programmatic Blender Scene
+# Blender P2.3 — Rendered Animation Frames
 
-This prototype uses Blender's bundled Python API (`bpy`) to create a small 3D scene.
+This stage renders the existing 48-frame P2.2 animated sphere scene to PNG images in GitHub Actions.
 
-## Scene contents
+## Output
 
-- A smooth blue sphere with location and rotation keyframes.
-- A ground plane with a simple matte material.
-- A camera aimed at the scene.
-- Area key and fill lights.
-- A 48-frame timeline at 24 FPS, with an 800×450 output configuration.
+- `build/p2-3/frames/frame_0001.png` through `frame_0048.png`
+- Resolution: 800 × 450 pixels
+- Format: PNG
+- `build/p2-3/render_manifest.json` records frame metadata and file sizes.
 
-## Run locally in Blender
+## Run locally
+
+First create the P2.2 scene, then render the saved file:
 
 ```bash
-blender --background --factory-startup --python prototype/blender_scene/create_scene.py -- --output-dir build/p2-2
+blender --background --factory-startup --python prototype/blender_scene/create_scene.py -- --output-dir build/p2-3/input
+blender --background build/p2-3/input/p2_2_programmatic_scene.blend --python prototype/blender_scene/render_frames.py -- --output-dir build/p2-3/frames
 ```
 
-The script saves `p2_2_programmatic_scene.blend` and `scene_metadata.json` in the output directory.
+## Validation
+
+The Blender script checks the expected P2.2 objects, active camera, animation action, frame range, resolution, and each rendered PNG. The workflow independently checks that exactly 48 sequential PNG files exist, each has a valid PNG signature and an 800 × 450 IHDR, and none is empty.
 
 ## Scope boundary
 
-P2.2 creates and structurally validates a Blender scene file. It does **not** render frames, create an MP4, or prove production-scale rendering performance. Those checks belong to later prototype stages.
+P2.3 does not modify scene design or keyframes. It does not create an MP4, combine frames into video, or add audio/voice-over. Those tasks are outside this stage and require separate approval.
