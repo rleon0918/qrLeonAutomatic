@@ -30,7 +30,20 @@ def create_scene(output_dir):
     scene = bpy.context.scene
     if scene.world is None:
         scene.world = bpy.data.worlds.new("Scene_World")
-    scene.render.engine = "BLENDER_EEVEE_NEXT"
+    # Blender 5.0.1 on the GitHub runner exposes BLENDER_EEVEE (not
+    # BLENDER_EEVEE_NEXT). Check the RNA enum before assigning it so an
+    # incompatible Blender build fails with a clear diagnostic.
+    engine_items = scene.render.bl_rna.properties["engine"].enum_items
+    available_engines = {item.identifier for item in engine_items}
+    required_engine = "BLENDER_EEVEE"
+    if required_engine not in available_engines:
+        raise RuntimeError(
+            f"Required render engine {required_engine!r} is unavailable; "
+            f"available engines: {sorted(available_engines)}"
+        )
+    scene.render.engine = required_engine
+    print("P2_2_BLENDER_VERSION=" + bpy.app.version_string)
+    print("P2_2_RENDER_ENGINE=" + scene.render.engine)
     scene.render.resolution_x = 800
     scene.render.resolution_y = 450
     scene.render.resolution_percentage = 100
@@ -63,14 +76,14 @@ def create_scene(output_dir):
     subject.data.materials.append(subject_material)
 
     subject.location = (-2, 0, 0.8)
-    subject.keyframe_insert(data_path="location", frame=1)
+    assert subject.keyframe_insert(data_path="location", frame=1)
     subject.rotation_euler[2] = 0
-    subject.keyframe_insert(data_path="rotation_euler", frame=1)
+    assert subject.keyframe_insert(data_path="rotation_euler", frame=1)
 
     subject.location = (2, 0, 0.8)
     subject.rotation_euler[2] = 6.283185307179586
-    subject.keyframe_insert(data_path="location", frame=48)
-    subject.keyframe_insert(data_path="rotation_euler", frame=48)
+    assert subject.keyframe_insert(data_path="location", frame=48)
+    assert subject.keyframe_insert(data_path="rotation_euler", frame=48)
 
     # Camera.
     bpy.ops.object.camera_add(location=(7, -10, 7))
@@ -106,6 +119,13 @@ def create_scene(output_dir):
     assert subject.type == "MESH"
     assert subject.animation_data is not None
     assert subject.animation_data.action is not None
+    # Check that keyframes evaluate to the intended endpoints, not merely
+    # that an Action datablock exists (Blender 5 uses slotted Actions).
+    scene.frame_set(1)
+    assert abs(subject.location.x - (-2.0)) < 1e-4, subject.location.x
+    scene.frame_set(48)
+    assert abs(subject.location.x - 2.0) < 1e-4, subject.location.x
+    scene.frame_set(1)
     assert len(scene.objects) >= 6
     assert scene.frame_start == 1 and scene.frame_end == 48
     assert scene.render.resolution_x == 800 and scene.render.resolution_y == 450
@@ -127,6 +147,7 @@ def create_scene(output_dir):
         "render_performed": False,
     }
     (output_dir / "scene_metadata.json").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
+    print("P2_2_KEYFRAME_ENDPOINTS=PASS")
     print("P2_2_SCENE_VALIDATION=PASS")
     print("P2_2_BLEND_FILE=" + str(blend_path))
     print("P2_2_RENDER_PERFORMED=False")
