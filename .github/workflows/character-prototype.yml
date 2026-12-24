@@ -12,8 +12,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - name: Checkout
+      - name: Checkout character project branch
         uses: actions/checkout@v4
+        with:
+          ref: prepare/explorer-character
 
       - name: Prepare output folders
         run: mkdir -p output/character
