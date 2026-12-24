@@ -60,10 +60,17 @@ def main():
     if abs(left_leg_frame_1 - left_leg_frame_13) < 0.1:
         raise RuntimeError("Walk-cycle leg does not change between test frames")
 
+    scene.frame_set(1)
+    wave_frame_1 = arm.pose.bones["forearm.R"].rotation_euler.z
+    scene.frame_set(7)
+    wave_frame_7 = arm.pose.bones["forearm.R"].rotation_euler.z
+    if abs(wave_frame_1 - wave_frame_7) < 0.1:
+        raise RuntimeError("Right forearm wave does not change between test frames")
+
     rendered = []
     scene.render.image_settings.file_format = "PNG"
     scene.render.resolution_percentage = 100
-    for frame in (1, 13, 25, 37, 48):
+    for frame in (1, 7, 13, 19, 25, 31, 37, 43, 48):
         scene.frame_set(frame)
         target = output_dir / ("robot_frame_%02d.png" % frame)
         scene.render.filepath = str(target)
@@ -84,6 +91,16 @@ def main():
         "walk_cycle_change_detected": True,
         "rendered_frames": rendered,
     }
+    report["right_forearm_wave_change_detected"] = True
+    report["rendered_frame_count"] = len(rendered)
+    metadata_path = output_dir / "character_metadata.json"
+    if metadata_path.is_file():
+        metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+        metadata["render_performed"] = True
+        metadata["rendered_frame_count"] = len(rendered)
+        metadata["rendered_frames"] = [item["file"] for item in rendered]
+        metadata_path.write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
+
     report_path = output_dir / "character_test_report.json"
     report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print("CHARACTER_RIG_TEST=PASS")
