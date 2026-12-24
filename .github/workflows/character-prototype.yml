@@ -20,12 +20,13 @@ jobs:
       - name: Prepare output folders
         run: mkdir -p output/character
 
-      - name: Install Blender
+      - name: Install Blender and headless rendering libraries
         shell: bash
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends blender
+          sudo apt-get install -y --no-install-recommends blender libegl1 libgl1
+          ldconfig -p | grep -F 'libEGL.so.1'
           blender --version | tee output/character/blender_version.txt
 
       - name: Create rigged robot scene
